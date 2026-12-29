@@ -1,0 +1,342 @@
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CO=DATA.countries, CA=DATA.cats, BY=Object.fromEntries(CA.map((c,i)=>[c.id,i]));
+const X=i=>CO[i][3];
+const LAND=DATA.rest+CO.map(c=>c[3].m).join('');
+const flag=i=>String.fromCodePoint(...[...CO[i][0]].map(c=>127397+c.charCodeAt()));
+const CAP=100;
+
+/* ---------- classements : rang de chaque pays dans chaque catégorie ---------- */
+for(const c of CA){
+  const l=c.v.map((v,i)=>[v,i]).filter(x=>x[0]!=null&&!(c.z&&x[0]<=0)).sort((a,b)=>c.asc?a[0]-b[0]:b[0]-a[0]);
+  c.r=Array(CO.length).fill(null); c.list=l.map(x=>x[1]);
+  l.forEach(([v,i],k)=>{c.r[i]=k&&l[k-1][0]===v?c.r[l[k-1][1]]:k+1});
+}
+const pts=(cat,ct)=>Math.min(CAP,CA[cat].r[ct]??CAP);
+const rkTxt=(cat,ct)=>{const r=CA[cat].r[ct];return r==null||r>CAP?'100+':r};
+const rkCls=p=>p<=10?'r1':p<=25?'r2':p<=50?'r3':p<CAP?'r4':'r5';
+const fmt=(c,v)=>{
+  if(v==null)return c.z?'Aucune donnée ou zéro':'Pas de donnée';
+  const a=Math.abs(v), n=a>=1e6?new Intl.NumberFormat('fr-FR',{notation:'compact',compactDisplay:'long',maximumFractionDigits:a>=1e9||a<1e8?2:0}).format(v):v.toLocaleString('fr-FR',{maximumFractionDigits:a>=1000?0:a>=100?1:2});
+  return n+(c.u?(a>=1e6&&!/[$³²]/.test(c.u[0])?(/^[aeiouhéîœ]/i.test(c.u)?' d’':' de '):' ')+c.u:'');
+};
+
+/* ---------- préréglages ---------- */
+const PRE=[
+ {id:'classique',n:'Classique',e:'🎯',c:['#7a45d6','#4b2596'],k:'population football petit criminalite tourisme pib gaz cafe'},
+ {id:'monde',n:'Tour du monde',e:'🌍',c:['#0f8a5f','#07543b'],k:'superficie sommet cotes foret unesco voisins langues tourisme'},
+ {id:'gourmand',n:'Gourmand',e:'🍷',c:['#c23a4b','#7d1a33'],k:'cafe cacao vin fromage miel huileolive avocats bananes'},
+ {id:'fruits',n:'Primeur',e:'🍓',c:['#d13b2e','#8a1f22'],k:'bananes pommes oranges ananas mangues fraises pasteques tomates'},
+ {id:'ferme',n:'À la ferme',e:'🐄',c:['#4e8a1f','#2c5710'],k:'vaches moutons poulets porcs ble mais patates tomates'},
+ {id:'sport',n:'Sport',e:'🏅',c:['#1769d2','#0c3f8c'],k:'football football_f medailles or_hiver rugby basket tennis taille'},
+ {id:'argent',n:'Argent',e:'💰',c:['#a06a00','#5f3d00'],k:'pib pibhab milliardaires exportations reserves inflation investissements chomage'},
+ {id:'mines',n:'Matières premières',e:'⛏️',c:['#5b6472','#343b47'],k:'or argent cuivre acier petrole gaz charbon phosphate'},
+ {id:'energie',n:'Énergie',e:'⚡',c:['#d2570e','#83300a'],k:'petrole gaz charbon solaire eolien hydro nucleaire co2hab'},
+ {id:'societe',n:'Vie quotidienne',e:'🏙️',c:['#0b7f92','#064b5a'],k:'esperance fecondite age alcool tabac internet medecins bonheur'},
+ {id:'extremes',n:'Extrêmes',e:'🌡️',c:['#2b56c9','#173585'],k:'chaud froid sec pluie sommet petit densite vide'},
+].map(p=>({...p,k:p.k.split(' ').filter(x=>x in BY)})).filter(p=>p.k.length===8);
+const RND=['#8a35c9','#521a86'], OWN=['#c22f7b','#7a1650'];
+const KNOWN=new Set('FR ES IT DE GB IE PT BE NL CH AT SE NO DK FI IS PL CZ GR HU RO UA RU TR HR RS BG US CA MX CU BR AR CL PE CO VE UY BO EC JM CR PA CN JP KR KP IN PK BD LK NP TH VN ID MY SG PH KH AU NZ FJ SA AE QA IL IR IQ SY LB JO AF KZ MN EG MA DZ TN LY SN ML CI GH NG CM CD KE ET TZ MG ZA ZW NA LU MC'.split(' '));
+const STY=['Classique','Inversé','Tout d’un coup'],STX=['Un pays arrive, choisissez sa catégorie.','Une catégorie arrive, choisissez le pays.','Les 8 pays sont visibles, rangez-les librement puis validez.'];
+const REG=['Monde','Europe','Afrique','Asie','Amériques','Océanie'];
+const GRP=[...new Set(CA.map(c=>c.g))];
+
+/* ---------- mémoire du téléphone ---------- */
+const KEY='planete8';
+let M={best:{},qb:{},day:{},hist:[],own:[],names:['Joueur 1','Joueur 2'],opt:{style:0,qlen:0,qtype:0,lvl:1,reg:0,mode:0,joker:true,tip:true,hide:false},game:null};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)M={...M,...s,opt:{...M.opt,...s.opt}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch{}};
+
+/* ---------- tirage ---------- */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* affectation parfaite : programmation dynamique sur les 256 sous-ensembles de catégories */
+function optimal(cats,ct){
+  const N=1<<8,d=new Float64Array(N).fill(1e9),from=new Int8Array(N);d[0]=0;
+  for(let m=0;m<N;m++){let i=0,x=m;while(x){i+=x&1;x>>=1} if(i>7)continue;
+    for(let j=0;j<8;j++)if(!(m>>j&1)){const s=d[m]+pts(cats[j],ct[i]);if(s<d[m|1<<j]){d[m|1<<j]=s;from[m|1<<j]=j}}}
+  const a=[];let m=N-1;for(let i=7;i>=0;i--){a[i]=from[m];m^=1<<a[i]}
+  return{score:d[N-1],at:a};
+}
+function deal(cats,seed,lvl,reg){
+  const r=rng(seed);
+  let pool=CO.map((_,i)=>i).filter(i=>(!reg||CO[i][2]===REG[reg])&&(lvl||KNOWN.has(CO[i][0])));
+  /* on évite les pays sans donnée dans les catégories qui ne sont pas des productions */
+  const ok=pool.filter(i=>cats.every(c=>CA[c].z||CA[c].v[i]!=null));
+  if(ok.length>=12)pool=ok;
+  let best=null,bs=1e9;
+  for(let k=0;k<40;k++){const s=shuf(pool,r).slice(0,9),o=optimal(cats,s).score;if(o<bs){bs=o;best=s}if(o<=(lvl?230:170))return s}
+  return best;
+}
+function randomCats(keep=[],r=Math.random){
+  const out=[...keep],used=new Set(keep.map(i=>CA[i].f||CA[i].id)),n={};keep.forEach(i=>n[CA[i].g]=(n[CA[i].g]||0)+1);
+  const fill=max=>{for(const i of shuf(CA.map((_,i)=>i),r)){if(out.length>7)return;const c=CA[i],f=c.f||c.id;if(used.has(f)||(n[c.g]||0)>=max)continue;out.push(i);used.add(f);n[c.g]=(n[c.g]||0)+1}};
+  fill(2);fill(9);return out.slice(0,8);
+}
+const b36=(n,l)=>n.toString(36).padStart(l,'0');
+const code=g=>(b36(DATA.ver,2)+b36(g.style*12+g.lvl*6+g.reg,1)+g.cats.map(c=>b36(c,2)).join('')+b36(g.seed,5)).toUpperCase();
+function decode(t){t=t.toLowerCase().replace(/[^a-z0-9]/g,'');if(t.length!==24)return'Ce code est incomplet.';
+  if(parseInt(t.slice(0,2),36)!==DATA.ver)return'Ce code vient d’une autre version du jeu.';
+  const o=parseInt(t[2],36),cats=[];for(let i=0;i<8;i++)cats.push(parseInt(t.substr(3+i*2,2),36));
+  if(o>35||cats.some(c=>!(c<CA.length))||new Set(cats).size<8)return'Ce code n’est pas valide.';
+  return{cats,style:o/12|0,lvl:(o%12)/6|0,reg:o%6,seed:parseInt(t.slice(19),36)}}
+
+/* ---------- partie ---------- */
+let V={s:'home'},timer=0,busy=false;
+const theme=c=>{app.style.setProperty('--c',c[0]);app.style.setProperty('--c2',c[1]);document.body.style.background=c[1];document.querySelector('meta[name=theme-color]').content=c[0]};
+function start(cats,src,o={}){
+  const g={ver:DATA.ver,cats,src,col:src.c,seed:o.seed??Math.random()*36**5|0,style:o.style??M.opt.style,lvl:o.lvl??M.opt.lvl,reg:o.reg??M.opt.reg,joker:M.opt.joker,tip:M.opt.tip&&!M.opt.hide,hide:M.opt.hide,
+    names:M.opt.mode?M.names.slice():['Équipe'],cur:0,runs:[]};
+  const s=deal(cats,g.seed,g.lvl,g.reg);
+  const sq=shuf([0,1,2,3,4,5,6,7],rng(g.seed+7));if(o.day)g.day=o.day;
+  g.runs=g.names.map(()=>({ct:s.slice(0,8),spare:s[8],pos:0,at:Array(8).fill(null),sq,jk:false}));
+  M.game=g;save();
+  go(g.names.length>1?{s:'pass'}:{s:'play',spin:true});
+}
+const run=()=>M.game.runs[M.game.cur];
+const total=(g,r)=>r.at.reduce((s,j,i)=>j==null?s:s+pts(g.cats[j],r.ct[i]),0);
+/* classique : x = catégorie choisie pour le pays en cours ; inverse : x = pays choisi pour la catégorie en cours */
+function place(x){
+  const g=M.game,r=run(),inv=g.style===1;if(busy||r.pos>7||(inv?r.at[x]!=null:r.at.includes(x)))return;
+  const i=inv?x:r.pos,j=inv?r.sq[r.pos]:x,sc=(a,b)=>pts(g.cats[b],r.ct[a]),p=sc(i,j),all=[0,1,2,3,4,5,6,7];
+  const free=inv?all.filter(k=>r.at[k]==null):all.filter(k=>!r.at.includes(k));
+  const val=k=>inv?sc(k,j):sc(i,k),b=free.reduce((a,k)=>val(k)<val(a)?k:a,x);
+  r.at[i]=j;r.pos++;save();
+  busy=true;draw({pop:x,prev:inv?j:r.ct[i]});
+  if(!g.hide){
+    if(p<=5)toast(p===1?'Numéro 1 mondial !':'Excellent, rang '+p+' !');
+    else if(g.tip&&val(b)<p)toast('Meilleur choix : '+(inv?CO[r.ct[b]][1]:CA[g.cats[b]].n),'Rang '+(inv?rkTxt(g.cats[j],r.ct[b]):rkTxt(g.cats[b],r.ct[i])));
+    else if(g.tip)toast('C’était le meilleur choix possible');
+  }
+  setTimeout(()=>{busy=false;if(V.s!=='play'||M.game!==g)return;
+    if(r.pos<8)return go({s:'play',spin:true});
+    if(g.cur<g.names.length-1){g.cur++;save();return go({s:'pass'})}
+    finish()},r.pos<8?800:1300);
+}
+/* tout d'un coup : on associe librement, on corrige, puis on valide */
+function tapC(i){const r=run();if(V.cat!=null){assign(i,V.cat);return}
+  if(r.at[i]!=null&&V.sel===i){r.at[i]=null;V.sel=null}else V.sel=V.sel===i?null:i;save();draw()}
+function tapS(j){const r=run(),i=r.at.indexOf(j);if(V.sel!=null)return assign(V.sel,j);if(i>=0){V.sel=i;return draw()}V.cat=V.cat===j?null:j;draw()}
+function assign(i,j){const r=run(),old=r.at.indexOf(j),had=r.at[i];if(old>=0&&old!==i)r.at[old]=had;r.at[i]=j;V.sel=V.cat=null;r.pos=0;save();draw({pop:j})}
+function validate(){const g=M.game,r=run();if(r.at.some(x=>x==null))return;r.pos=8;save();if(g.cur<g.names.length-1){g.cur++;save();return go({s:'pass'})}finish()}
+const sKey=(id,st)=>id+(st?':'+st:'');
+function finish(){
+  const g=M.game;
+  g.end=g.runs.map(r=>({t:total(g,r),o:optimal(g.cats,r.ct)}));
+  const k=sKey(g.src.id,g.style),t=Math.min(...g.end.map(e=>e.t));
+  if(g.day&&M.day[g.day]==null)M.day[g.day]=t;
+  g.rec=!['code','perso','jour'].includes(g.src.id)&&(M.best[k]==null||t<M.best[k]);if(g.rec)M.best[k]=t;
+  M.hist.unshift({d:Date.now(),n:g.src.n+(g.style?' · '+STY[g.style]:''),e:g.src.e,t,o:g.end[g.end.findIndex(e=>e.t===t)].o.score});M.hist.length=Math.min(M.hist.length,50);
+  save();go({s:'end',p:g.end.findIndex(e=>e.t===t),perf:false});
+}
+
+/* ---------- affichage ---------- */
+const P={back:'M15 5l-7 7 7 7',close:'M6 6l12 12M18 6L6 18',dice:'M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01',list:'M5 19v-6M12 19V5M19 19v-9',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 104 0 2 2 0 10-4 0M7 17a2 2 0 104 0 2 2 0 10-4 0',redo:'M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v4h4',copy:'M9 9h10v10H9zM15 5H5v10',help:'M9 9a3 3 0 115 2c-1 1-2 1.300-2 3M12 18h.01'};
+const ic=(n,a,l)=>`<button class="ic" data-a="${a}" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg></button>`;
+const top=(t,back='home',x='')=>`<div class="top">${ic('back',back,'Retour')}<h2>${t}</h2>${x}</div>`;
+const seg=(k,o,cur)=>`<div class="seg">${o.map((t,i)=>`<button data-a="opt" data-k="${k}" data-v="${i}" aria-pressed="${+cur===i}">${t}</button>`).join('')}</div>`;
+const go=v=>{V=v;draw()};
+function toast(a,b){$('.toast')?.remove();clearTimeout(timer);app.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</div>`);timer=setTimeout(()=>$('.toast')?.remove(),1900)}
+function sheet(t,h){$('.sheet')?.remove();app.insertAdjacentHTML('beforeend',`<div class="sheet" data-a="shut"><div role="dialog" aria-label="${esc(t)}"><div class="hd"><h3>${t}</h3>${ic('close','shut','Fermer')}</div>${h}</div></div>`)}
+const optsHTML=()=>`<div class="set"><b>Qui joue ?</b>${seg('mode',['Tous ensemble','Chacun son tour'],M.opt.mode)}
+ ${M.opt.mode?`<small>Tout le monde reçoit la même grille, et les scores se comparent à la fin.</small>${M.names.map((n,i)=>`<div class="row"><input class="in" id="nm${i}" data-n="${i}" value="${esc(n)}" maxlength="14" aria-label="Nom du joueur ${i+1}">${M.names.length>2?`<button class="ic lite" data-a="delp" data-i="${i}" aria-label="Retirer"><svg viewBox="0 0 24 24"><path d="${P.close}"/></svg></button>`:''}</div>`).join('')}${M.names.length<8?'<button class="big lite" data-a="addp">Ajouter un joueur</button>':''}`:'<small>Un seul téléphone, vous décidez ensemble.</small>'}</div>
+ <div class="set"><b>Pays</b>${seg('lvl',['Connus','Tous'],M.opt.lvl)}<div class="cats" style="grid-template-columns:repeat(3,1fr)">${REG.map((r,i)=>`<button class="big lite" style="${M.opt.reg==i?'background:var(--c);color:#fff':''}" data-a="opt" data-k="reg" data-v="${i}" aria-pressed="${M.opt.reg==i}">${r}</button>`).join('')}</div><small>Les rangs restent toujours mondiaux.</small></div>
+ <div class="set"><b>Joker « changer de pays »</b>${seg('joker',['Sans','1 par partie'],M.opt.joker)}</div>
+ <div class="set"><b>Meilleur choix affiché après chaque coup</b>${seg('tip',['Non','Oui'],M.opt.tip)}</div>
+ <div class="set"><b>Mode suspense</b>${seg('hide',['Non','Oui'],M.opt.hide)}<small>Les rangs restent cachés jusqu’à la fin.</small></div>`;
+const styHTML=()=>`<div class="card"><div class="set"><b>Façon de jouer</b>${seg('style',STY,M.opt.style)}<small>${STX[M.opt.style]}</small></div></div>`;
+const optLine=()=>[M.opt.mode?M.names.length+' joueurs':'Tous ensemble',M.opt.lvl?'tous les pays':'pays connus',M.opt.reg?REG[M.opt.reg]:'',M.opt.hide?'suspense':''].filter(Boolean).join(' · ');
+
+const HERO=`<svg viewBox="0 0 390 212" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#2a1160"/><stop offset="1" stop-color="#8a4ae0"/></linearGradient><linearGradient id="se" x2="1" y2="1"><stop stop-color="#4fc3ff"/><stop offset="1" stop-color="#1560c8"/></linearGradient><clipPath id="gl"><circle cx="292" cy="112" r="84"/></clipPath></defs>
+<path fill="url(#sk)" d="M0 0h390v212H0z"/><g fill="#fff"><circle cx="40" cy="60" r="1.800"/><circle cx="96" cy="70" r="1.200"/><circle cx="150" cy="44" r="2"/><circle cx="188" cy="92" r="1.300"/><circle cx="22" cy="104" r="1.200"/><circle cx="368" cy="34" r="1.800"/><circle cx="214" cy="30" r="1.200"/></g>
+<circle cx="292" cy="112" r="96" fill="#fff" opacity=".1"/><circle cx="292" cy="112" r="84" fill="url(#se)"/>
+<g clip-path="url(#gl)"><g fill="#5fd06b"><path d="M214 62c20-22 44-30 62-26 10 3 4 13-4 16-9 4-5 12-14 16-8 4-6 12-14 14-9 2-10 12-3 18 5 5-4 8-10 3-10-9-22-22-17-41z"/><path d="M248 118c14-6 32 0 38 13 5 12-7 18-9 31-2 12-10 26-17 24-8-3-5-18-9-30-3-12-16-30-3-38z"/><path d="M312 60c12-10 34-12 46-4 14 10 30 34 24 46-7 10-18-1-26 6-7 6 3 19-4 32-6 11-17 18-22 8-5-11 1-20-7-29-8-8-21-6-24-18-3-14 6-13 9-21 2-7-3-14 4-20z"/></g><path d="M292 22a90 90 0 0184 90 90 90 0 01-130 80 96 96 0 00110-80 96 96 0 00-64-90z" fill="#0a1f5c" opacity=".28"/></g>
+<ellipse cx="292" cy="116" rx="116" ry="25" fill="none" stroke="#ffc53d" stroke-width="7" transform="rotate(-16 292 116)" stroke-dasharray="330 160" stroke-dashoffset="-6" stroke-linecap="round"/>
+<g transform="translate(196 146) rotate(-12)"><rect width="38" height="38" rx="12" fill="#ffc53d"/><text x="19" y="29" text-anchor="middle" font-size="29" font-weight="800" fill="#4b2596" font-family="'Baloo 2 Variable',sans-serif">8</text></g></svg>`;
+
+const VIEW={
+home(){theme(['#6d3fc4','#40207f']);const g=M.game&&!M.game.end?M.game:null;
+  return`<div class="scr"><div class="hero">${HERO}<h1>Planète<br>huit</h1><p>8 pays, 8 classements, le plus petit total gagne</p></div>
+  ${g?`<button class="big" data-a="resume">Reprendre la partie (${Math.min(8,run().pos+1)}/8)</button>`:''}
+  <div class="two"><button class="tile" style="background:#8a35c9" data-a="rnd"><span style="font-size:28px;line-height:1">🎲</span><span><b>Aléatoire</b>8 catégories tirées au sort</span></button>
+  <button class="tile" style="background:#c22f7b" data-a="pick"><span style="font-size:28px;line-height:1">🎛️</span><span><b>Mes 8 catégories</b>À choisir parmi ${CA.length}</span></button></div>
+  <button class="mode" data-a="day"><i style="background:#ffc53d">📅</i><span><b>Grille du jour</b><small>La même pour tous vos amis, le ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</small></span>${M.day[today()]!=null?`<em>${M.day[today()]}<br><small>fait</small></em>`:''}</button>
+  ${styHTML()}
+  <button class="mode" data-a="opts"><i style="background:var(--soft);color:var(--c2)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="${P.gear}"/></svg></i><span><b>Réglages de partie</b><small>${optLine()}</small></span></button>
+  ${M.own.length?`<div class="lbl">Mes grilles</div><div class="modes">${M.own.map((o,i)=>modeRow({id:'own'+o.t,n:o.n,e:'⭐',c:OWN,k:o.k},`data-a="own" data-i="${i}"`)).join('')}</div>`:''}
+  <div class="lbl">Grilles prêtes à jouer</div><div class="modes">${PRE.map((p,i)=>modeRow(p,`data-a="pre" data-i="${i}"`)).join('')}</div>
+  <div class="tri"><button class="big sec" data-a="code">J’ai un code</button><button class="big sec" data-a="hist">Historique</button><button class="big sec" data-a="rules">Règles</button></div>
+  <p class="lightnote">Données assemblées en ${DATA.when}. Fonctionne sans connexion.</p></div>${nav(0)}`},
+setup(){theme(V.src.c);return`<div class="scr">${top(esc(V.src.n),'home',V.src.id==='alea'?ic('dice','reroll','Tout retirer au sort'):'')}
+  <p class="lightnote">${V.src.id==='alea'?'Touche une catégorie pour la remplacer, ou le dé pour tout changer.':'Voici les 8 classements de cette grille.'}</p>
+  <div class="cats">${V.cats.map((c,i)=>`<button class="cat" data-a="${V.src.id==='alea'?'swap':'info'}" data-i="${i}" data-c="${c}"><u>${CA[c].e}</u><span>${esc(CA[c].n)}<small>${esc(CA[c].t)}</small></span></button>`).join('')}</div>
+  ${styHTML()}<button class="mode" data-a="opts"><span style="padding-left:6px"><b>Réglages de partie</b><small>${optLine()}</small></span></button></div>
+  <div class="foot">${V.src.own!=null?'<button class="big sec" style="flex:0 1 130px" data-a="delown">Supprimer</button>':V.src.id==='alea'?'<button class="big sec" style="flex:0 1 130px" data-a="keep">Garder</button>':''}<button class="big" data-a="start">Jouer</button></div>`},
+pick(){theme(OWN);const q=norm(V.q||'');const l=CA.map((c,i)=>i).filter(i=>(q?norm(CA[i].n+' '+CA[i].t).includes(q):V.g==null||CA[i].g===V.g));
+  return`<div class="scr" id="ps">${top('Mes 8 catégories','home',ic('dice','fill','Compléter au hasard'))}
+  <input class="in" id="q" type="search" placeholder="Chercher : fromage, volcans, JO…" value="${esc(V.q||'')}" autocomplete="off">
+  <div class="chips"><button data-a="grp" aria-pressed="${V.g==null}">Tout</button>${GRP.map(g=>`<button data-a="grp" data-g="${esc(g)}" aria-pressed="${V.g===g}">${esc(g)}</button>`).join('')}</div>
+  <div class="cats">${l.map(i=>`<button class="cat" data-a="tog" data-c="${i}" aria-pressed="${V.cats.includes(i)}"><u>${CA[i].e}</u><span>${esc(CA[i].n)}<small>${esc(CA[i].t)}</small></span><i class="tick">✓</i></button>`).join('')||'<p class="lightnote">Aucune catégorie ne correspond.</p>'}</div></div>
+  <div class="foot" style="flex-direction:column"><div class="row"><div class="pick">${Array.from({length:8},(_,i)=>`<span class="${V.cats[i]!=null?'on':''}">${V.cats[i]!=null?CA[V.cats[i]].e:''}</span>`).join('')}</div></div>
+  <div class="row"><button class="big sec" style="flex:0 1 130px" data-a="keep" ${V.cats.length<8?'disabled':''}>Garder</button><button class="big" data-a="start" ${V.cats.length<8?'disabled':''}>${V.cats.length<8?V.cats.length+' sur 8':'Jouer'}</button></div></div>`},
+pass(){const g=M.game;theme(g.col);return`<div class="pass"><p>Passe le téléphone à</p><h2>${esc(g.names[g.cur])}</h2><p>Même grille pour tout le monde.<br>Personne d’autre ne regarde !</p><button class="big" style="flex:none;width:220px" data-a="resume">C’est parti</button><button class="big sec" style="flex:none;width:220px" data-a="home">Accueil</button></div>`},
+play(x){const g=M.game,r=run(),st=g.style;theme(g.col);const n=st===2?r.at.filter(j=>j!=null).length:r.pos,cur=st===1?(x.prev??r.sq[Math.min(r.pos,7)]):null,ct=st?null:x.prev??r.ct[Math.min(r.pos,7)],hid=g.hide||st===2;
+  const rk=(c,t)=>g.hide?'<b class="rk r0">?</b>':`<b class="rk ${rkCls(pts(c,t))}">${rkTxt(c,t)}</b>`;
+  const order=st===1?r.sq.slice(0,r.pos).map(j=>r.at.indexOf(j)):r.at.map((_,i)=>i).slice(0,r.pos);
+  const head=`<div class="hud">${ic('back','home','Accueil')}<div class="tot"><b>${hid?(st===2?n+'/8':'?'):n?total(g,r):'0'}</b><small>${g.names.length>1?esc(g.names[g.cur])+' · ':''}${st===2?'placés':(st?'catégorie ':'pays ')+Math.min(8,r.pos+(x.prev!=null?0:1))+' sur 8'}</small>${st===2?'':`<div class="dots">${Array.from({length:8},(_,k)=>`<i class="${k<r.pos?(g.hide?'r0':rkCls(pts(g.cats[r.at[order[k]]],r.ct[order[k]]))):k===r.pos?'now':''}"></i>`).join('')}</div>`}</div>${ic('redo','again','Recommencer')}</div>`;
+  const slot=(c,j)=>{const i=r.at.indexOf(j);if(st===2)return`<button class="slot ${i>=0?'done':''} ${V.cat===j||(V.sel!=null&&V.sel===i)?'sel':''} ${x.pop===j?'pop':''}" data-a="slot" data-j="${j}"><u>${CA[c].e}</u><span>${esc(CA[c].n)}</span>${i>=0?`<i class="f">${flag(r.ct[i])}</i>`:''}</button>`;
+    return i<0?`<button class="slot" data-a="put" data-j="${j}"><u>${CA[c].e}</u><span>${esc(CA[c].n)}</span></button>`:`<div class="slot done ${x.pop===j?'pop':''}"><u>${CA[c].e}</u><span>${esc(CA[c].n)}</span><i class="f">${flag(r.ct[i])}</i>${rk(c,r.ct[i])}</div>`};
+  if(st===1)return`<div class="play">${head}<div class="board"><div class="ctry"><div class="flag" id="fl">${CA[g.cats[cur]].e}</div><b id="nm">${esc(CA[g.cats[cur]].n)}</b><small class="note">${esc(CA[g.cats[cur]].t)}</small></div>
+   <div class="slots">${r.ct.map((t,i)=>r.at[i]==null?`<button class="slot" data-a="put" data-j="${i}"><u>${flag(t)}</u><span>${esc(CO[t][1])}</span></button>`:`<div class="slot done ${x.pop===i?'pop':''}"><u>${flag(t)}</u><span>${esc(CO[t][1])}</span><i class="f">${CA[g.cats[r.at[i]]].e}</i>${rk(g.cats[r.at[i]],t)}</div>`).join('')}</div></div></div>`;
+  if(st===2)return`<div class="play">${head}<div class="board"><div class="chipsc">${r.ct.map((t,i)=>`<button data-a="chip" data-i="${i}" class="${r.at[i]!=null?'used':''} ${V.sel===i?'sel':''}"><i class="f">${flag(t)}</i><b>${esc(CO[t][1])}</b></button>`).join('')}</div>
+   <div class="slots">${g.cats.map(slot).join('')}</div>${n<8?`<p class="note" style="text-align:center">${V.sel!=null?'Touchez la catégorie pour '+esc(CO[r.ct[V.sel]][1]):V.cat!=null?'Touchez le pays pour '+esc(CA[g.cats[V.cat]].n):'Touchez un pays, puis sa catégorie'}</p>`:'<button class="big" style="flex:none" data-a="valid">Valider</button>'}</div></div>`;
+  return`<div class="play">${head}
+  <div class="board"><div class="ctry"><div class="flag" id="fl">${flag(ct)}</div><b id="nm">${esc(CO[ct][1])}</b>${g.joker&&!r.jk&&r.pos<8&&x.prev==null?'<button class="joker" data-a="joker">Joker</button>':''}</div>
+  <div class="slots">${g.cats.map(slot).join('')}</div></div></div>`},
+end(){const g=M.game,r=g.runs[V.p],e=g.end[V.p];theme(g.col);const n=r.ct.filter((t,i)=>pts(g.cats[r.at[i]],t)===pts(g.cats[e.o.at[i]],t)).length,d=e.t-e.o.score;
+  const w=g.names.map((n,i)=>[n,g.end[i].t,i]).sort((a,b)=>a[1]-b[1]);
+  return`<div class="scr">${top(esc(g.src.n),'home',ic('copy','share','Copier le code de la grille'))}
+  ${w.length>1?`<div class="verdict">${w[0][1]===w[1][1]?'Égalité en tête !':esc(w[0][0])+' gagne !'}</div><div class="card res" style="padding-block:4px">${w.map((x,k)=>`<button data-a="who" data-p="${x[2]}" style="${x[2]===V.p?'color:var(--c)':''}"><b class="n" style="text-align:left">${w.findIndex(y=>y[1]===x[1])+1}</b><span>${esc(x[0])}</span><b style="font-size:22px">${x[1]}</b></button>`).join('')}</div>`:''}
+  <div class="score"><div>${w.length>1?esc(g.names[V.p]):'Votre score'}<b>${e.t}</b></div><div>Optimal<b>${e.o.score}</b></div></div>
+  <p class="verdict">${d===0?'Partie parfaite, impossible de faire mieux !':d<=40?'Tout près de la perfection : '+d+' points d’écart':d+' points au-dessus de l’optimal'}${g.rec?'<br>Nouveau record sur cette grille !':''}</p>
+  <div class="card"><div class="seg"><button data-a="perf" data-v="0" aria-pressed="${!V.perf}">Coups joués</button><button data-a="perf" data-v="1" aria-pressed="${!!V.perf}">Partie parfaite</button></div>
+  <div class="res">${r.ct.map((ct,i)=>{const a=g.cats[r.at[i]],b=g.cats[e.o.at[i]],s=V.perf?b:a,same=a===b||(!V.perf&&pts(a,ct)===pts(b,ct)&&pts(a,ct)<CAP);return`<button data-a="detail" data-c="${s}" data-t="${ct}"><i class="f">${flag(ct)}</i><span>${esc(CO[ct][1])}<small>${CA[s].e} ${esc(CA[s].n)}</small>${same?'<small class="ok">Choix optimal</small>':V.perf?`<small>Joué : ${esc(CA[a].n)}, ${rkTxt(a,ct)}</small>`:`<small>Optimal : ${esc(CA[b].n)}, ${rkTxt(b,ct)}</small>`}</span><b class="rk ${rkCls(pts(s,ct))}">${rkTxt(s,ct)}</b></button>`}).join('')}</div>
+  <p class="note">${n} choix sur 8 valent ceux de la partie parfaite. Touche une ligne pour voir le chiffre exact.</p></div></div>
+  <div class="foot"><button class="big sec" data-a="same">Même grille</button><button class="big" data-a="next">Rejouer</button></div>`},
+ranks(){theme(['#0b7f92','#064b5a']);const q=norm(V.q||''),l=CA.map((c,i)=>i).filter(i=>q?norm(CA[i].n+' '+CA[i].t).includes(q):V.g==null||CA[i].g===V.g);
+  const cs=q?CO.map((c,i)=>i).filter(i=>norm(CO[i][1]).includes(q)).slice(0,6):[];
+  return`<div class="scr" id="ps"><div class="top"><h2>Classements</h2></div><input class="in" id="q" type="search" placeholder="Un pays ou une catégorie" value="${esc(V.q||'')}" autocomplete="off">
+  <div class="chips"><button data-a="grp" aria-pressed="${V.g==null}">Tout</button>${GRP.map(g=>`<button data-a="grp" data-g="${esc(g)}" aria-pressed="${V.g===g}">${esc(g)}</button>`).join('')}</div>
+  <div class="cats">${cs.map(i=>`<button class="cat" data-a="country" data-t="${i}"><u>${flag(i)}</u><span>${esc(CO[i][1])}<small>Voir tous ses rangs</small></span></button>`).join('')}${l.map(i=>`<button class="cat" data-a="info" data-c="${i}"><u>${CA[i].e}</u><span>${esc(CA[i].n)}<small>N°1 : ${esc(CA[i].list.filter(t=>CA[i].r[t]===1).slice(0,3).map(t=>CO[t][1]).join(', '))}</small></span></button>`).join('')}</div></div>${nav(3)}`},
+hist(){theme(['#a06a00','#5f3d00']);const h=M.hist;return`<div class="scr">${top('Historique')}${h.length?`<div class="score"><div>Parties<b>${h.length}</b></div><div>Meilleur score<b>${Math.min(...h.map(x=>x.t))}</b></div></div><div class="card res" style="padding-block:4px">${h.map(x=>`<div class="li"><i class="f">${x.e}</i><span>${esc(x.n)}<small>${new Date(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} · optimal ${x.o}</small></span><b style="font-size:22px">${x.t}</b></div>`).join('')}</div>`:'<p class="lightnote">Aucune partie terminée pour le moment. Les 50 dernières s’afficheront ici.</p>'}</div>`}
+};
+Object.assign(VIEW,{
+jeux(){theme(['#d2570e','#83300a']);return`<div class="scr"><div class="top"><h2>Jeux rapides</h2></div>
+  <div class="games">${Object.entries(Q).map(([k,q])=>`<button class="game" style="background:${q.c}" data-a="quiz" data-k="${k}"><i>${q.art}</i><span><b>${q.n}</b>${q.t}</span>${M.qb[k]?`<em>Record ${M.qb[k]}</em>`:''}</button>`).join('')}</div>
+  <div class="card"><div class="set"><b>Réponse</b>${seg('qtype',['4 choix','À écrire'],M.opt.qtype)}</div>
+  <div class="set"><b>Longueur</b>${seg('qlen',['10','20','Sans faute'],M.opt.qlen)}<small>${M.opt.qlen===2?'La partie s’arrête à la première erreur.':'Nombre de questions'+(M.opt.mode?' par joueur.':'.')}</small></div>
+  <div class="set"><b>Pays</b>${seg('lvl',['Connus','Tous'],M.opt.lvl)}</div></div>
+  <button class="mode" data-a="opts"><span style="padding-left:6px"><b>Joueurs et région</b><small>${optLine()}</small></span></button></div>${nav(1)}`},
+quiz(){const q=Q[V.k],c=V.cur;theme([q.c,q.c2]);const N=V.names.length,p=V.n%N,done=V.ans!=null,len=[10,20,0][V.len]*N;
+  return`<div class="play"><div class="hud">${ic('back','jeux','Quitter')}<div class="tot"><b>${V.ok[p]}</b><small>${N>1?esc(V.names[p])+' · ':''}question ${V.n+1}${len?' sur '+len:''}</small></div><div style="width:44px"></div></div>
+  <div class="board quiz"><div class="ask">${q.ask(c)}</div><p class="qn">${q.q(c)}</p>
+  ${V.k==='duel'?`<div class="duel">${c.o.map(t=>`<button data-a="ans" data-t="${t}" class="${done?(t===c.t?'good':V.ans===t?'bad':''):''}"><i class="f">${flag(t)}</i><b>${esc(CO[t][1])}</b>${done?`<span>${CA[c.cat].r[t]}e mondial<br>${esc(fmt(CA[c.cat],CA[c.cat].v[t]))}</span>`:''}</button>`).join('')}</div>`
+  :V.type&&!done?`<div class="set"><input class="in" id="ty" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${V.k==='cap'?'Capitale':'Pays'}" aria-label="Votre réponse"><div class="cats" id="sg"></div><button class="big lite" data-a="ans" data-t="-1">Je ne sais pas</button></div>`
+  :`<div class="cats">${(V.type?[c.t]:c.o).map(t=>`<button class="ansb ${done?(t===c.t?'good':V.ans===t?'bad':''):''}" data-a="ans" data-t="${t}">${esc(q.lab(t))}</button>`).join('')}</div>`}
+  ${done?`<div class="row"><button class="big lite" data-a="country" data-t="${c.t}">Voir la fiche</button><button class="big" data-a="qnext">Continuer</button></div>`:''}</div></div>`},
+qend(){const q=Q[V.k];theme([q.c,q.c2]);const w=V.names.map((n,i)=>[n,V.ok[i]]).sort((a,b)=>b[1]-a[1]),tot=V.ok.reduce((a,b)=>a+b,0);
+  return`<div class="scr">${top(q.n,'jeux')}<div class="score" style="grid-template-columns:1fr"><div>${w.length>1?(w[0][1]===w[1][1]?'Égalité en tête':esc(w[0][0])+' gagne'):'Bonnes réponses'}<b>${w[0][1]}${V.len<2?' / '+[10,20][V.len]:''}</b></div></div>
+  ${V.rec?'<p class="verdict">Nouveau record !</p>':''}
+  ${w.length>1?`<div class="card res" style="padding-block:4px">${w.map(x=>`<div class="li"><span>${esc(x[0])}</span><b style="font-size:22px">${x[1]}</b></div>`).join('')}</div>`:''}
+  ${V.miss.length?`<div class="lbl">À revoir</div><div class="cats">${V.miss.map(t=>`<button class="cat" data-a="country" data-t="${t}"><u>${flag(t)}</u><span>${esc(CO[t][1])}<small>${esc(X(t).c)}</small></span></button>`).join('')}</div>`:tot?'<p class="verdict">Aucune erreur !</p>':''}</div>
+  <div class="foot">${V.miss.length&&V.k!=='duel'?'<button class="big sec" data-a="qredo">Revoir mes erreurs</button>':''}<button class="big" data-a="quiz" data-k="${V.k}">Rejouer</button></div>`},
+pays(){theme(['#0f8a5f','#07543b']);const q=norm(V.q||''),l=CO.map((c,i)=>i).filter(i=>q?norm(CO[i][1]+' '+X(i).c).includes(q):V.g==null||CO[i][2]===V.g).sort((a,b)=>CO[a][1].localeCompare(CO[b][1],'fr'));
+  return`<div class="scr" id="ps"><div class="top"><h2>Pays</h2>${ic('dice','lucky','Un pays au hasard')}</div><input class="in" id="q" type="search" placeholder="Pays ou capitale" value="${esc(V.q||'')}" autocomplete="off">
+  <div class="chips"><button data-a="grp" aria-pressed="${V.g==null}">Tous</button>${REG.slice(1).map(g=>`<button data-a="grp" data-g="${g}" aria-pressed="${V.g===g}">${g}</button>`).join('')}</div>
+  <div class="cats">${l.map(i=>`<button class="cat" data-a="country" data-t="${i}"><u>${flag(i)}</u><span>${esc(CO[i][1])}<small>${esc(X(i).c)}</small></span>${X(i).s?`<svg class="mini" viewBox="0 0 200 200" aria-hidden="true"><path d="${X(i).s}"/></svg>`:''}</button>`).join('')||'<p class="lightnote">Aucun pays trouvé.</p>'}</div></div>${nav(2)}`}
+});
+const nav=k=>`<nav>${[['home','Grilles','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['jeux','Jeux','M13 3L5 14h6l-1 7 8-11h-6z'],['pays','Pays','M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'],['ranks','Classements','M5 20v-7M12 20V4M19 20v-11']].map((t,i)=>`<button data-a="${t[0]}" ${i===k?'aria-current="page"':''}><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('')}</nav>`;
+const modeRow=(p,a)=>`<button class="mode" ${a}><i style="background:${p.c[0]}">${p.e}</i><span><b>${esc(p.n)}</b><small>${esc(p.k.map(k=>CA[BY[k]]?.n).filter(Boolean).join(', '))}</small></span>${M.best[sKey(p.id,M.opt.style)]!=null?`<em>${M.best[sKey(p.id,M.opt.style)]}<br><small>record</small></em>`:''}</button>`;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function draw(x={}){
+  const y=$('#ps')?.scrollTop,f=document.activeElement?.id==='q'?$('#q').selectionStart:null,k=V.s;
+  app.innerHTML=VIEW[k](x);
+  if(y&&app.dataset.s===k&&$('#ps'))$('#ps').scrollTop=y;app.dataset.s=k;
+  if(f!=null&&$('#q')){$('#q').focus();$('#q').setSelectionRange(f,f)}
+  if(V.spin){V.spin=false;spin()}
+}
+function spin(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!$('#fl'))return;const inv=M.game.style===1;
+  const fl=$('#fl'),nm=$('#nm'),end=[fl.textContent,nm.textContent];let n=0;busy=true;nm.textContent='…';
+  const t=setInterval(()=>{if(!fl.isConnected){clearInterval(t);busy=false;return}
+    if(++n>8){clearInterval(t);fl.textContent=end[0];nm.textContent=end[1];busy=false}else fl.textContent=inv?CA[Math.random()*CA.length|0].e:flag(Math.random()*CO.length|0)},60);
+}
+function info(c,mark){const k=CA[c];sheet(k.e+' '+esc(k.n),`<p class="note">${esc(k.t)}. Source : ${esc(k.s)}, ${esc(k.y)}.${k.note?' '+esc(k.note):''}</p><div class="res">${k.list.map(i=>`<div class="li" ${i===mark?'style="background:var(--soft)" id="mk"':''}><b class="n" style="text-align:left">${k.r[i]}</b><i class="f">${flag(i)}</i><span>${esc(CO[i][1])}</span><span class="v">${esc(fmt(k,k.v[i]))}</span></div>`).join('')}</div>`);$('#mk')?.scrollIntoView({block:'center'})}
+const shape=(t,c='')=>`<svg class="shape ${c}" viewBox="-4 -4 208 208" role="img" aria-label="Forme du pays"><path d="${X(t).s}"/></svg>`;
+function map(t,big){const[x,y]=X(t).p,w=big?760:900,h=w*.62,cx=Math.max(0,Math.min(2060-w,x-w/2)),cy=Math.max(10,Math.min(870-h,y-h/2));
+  return`<svg class="map" viewBox="${cx} ${cy} ${w} ${h}" role="img" aria-label="Position sur la carte"><path class="l" d="${LAND}"/><path class="h" d="${X(t).m}"/><circle cx="${x}" cy="${y}" r="${w*.035}"/></svg>`}
+function country(t){const c=X(t),B=id=>CA[BY[id]],v=id=>B(id)?.v[t]!=null?fmt(B(id),B(id).v[t]):null;
+  const rk=CA.map((_,i)=>i).filter(i=>CA[i].r[t]!=null).sort((a,b)=>CA[a].r[t]-CA[b].r[t]),one=rk.filter(i=>CA[i].r[t]===1);
+  const f=[['Capitale',c.c],['Population',v('population')],['Superficie',v('superficie')],['Langues officielles',c.l],['Monnaie',c.u],['Point culminant',c.k&&v('sommet')?c.k+', '+v('sommet'):v('sommet')],['Espérance de vie',v('esperance')],['PIB par habitant',v('pibhab')]].filter(x=>x[1]);
+  sheet(flag(t)+' '+esc(CO[t][1]),`<div class="fig">${c.s?shape(t):''}${map(t)}</div>
+  ${one.length?`<p class="fact">Numéro 1 mondial : ${esc(one.slice(0,4).map(i=>CA[i].n).join(', '))}</p>`:rk.length?`<p class="fact">Son meilleur rang : ${CA[rk[0]].r[t]}e, ${esc(CA[rk[0]].n)}</p>`:''}
+  <dl>${f.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+  ${c.n.length?`<b class="sub">Pays voisins</b><div class="nb">${c.n.map(i=>`<button data-a="country" data-t="${i}">${flag(i)} ${esc(CO[i][1])}</button>`).join('')}</div>`:'<p class="note">Aucune frontière terrestre.</p>'}
+  <b class="sub">Ses rangs mondiaux</b><div class="res">${rk.map(i=>`<button data-a="info" data-c="${i}" data-t="${t}"><i class="f">${CA[i].e}</i><span>${esc(CA[i].n)}<small>${esc(fmt(CA[i],CA[i].v[t]))}</small></span><b class="rk ${rkCls(CA[i].r[t])}">${CA[i].r[t]}</b></button>`).join('')}</div>`)}
+/* ---------- jeux rapides ---------- */
+const Q={
+ flag:{n:'Drapeaux',t:'À qui est ce drapeau ?',c:'#1769d2',c2:'#0c3f8c',art:'🏁',ask:c=>`<div class="bigflag">${flag(c.t)}</div>`,q:()=>'Quel est ce pays ?',lab:t=>CO[t][1]},
+ cap:{n:'Capitales',t:'Quelle est la capitale ?',c:'#c22f7b',c2:'#7a1650',art:'🏛️',ask:c=>`<div class="bigflag s">${flag(c.t)}</div><h3>${esc(CO[c.t][1])}</h3>`,q:()=>'Quelle est sa capitale ?',lab:t=>X(t).c,ok:i=>!X(i).q},
+ shape:{n:'Formes',t:'Reconnaître la silhouette',c:'#0f8a5f',c2:'#07543b',art:`<svg viewBox="0 0 200 200" width="42" height="42"><path fill="#fff" d="${X(CO.findIndex(c=>c[0]==='IT')).s}"/></svg>`,ask:c=>shape(c.t),q:()=>'Quel pays a cette forme ?',lab:t=>CO[t][1],ok:i=>X(i).s&&!X(i).t},
+ map:{n:'Carte',t:'Quel pays est en couleur ?',c:'#0b7f92',c2:'#064b5a',art:'🗺️',ask:c=>map(c.t,1),q:()=>'Quel pays est en couleur ?',lab:t=>CO[t][1]},
+ duel:{n:'Duel de rangs',t:'Lequel est devant ?',c:'#7a45d6',c2:'#4b2596',art:'⚔️',ask:c=>`<div class="bigflag s">${CA[c.cat].e}</div><h3>${esc(CA[c.cat].n)}</h3><p class="note">${esc(CA[c.cat].t)}</p>`,q:()=>'Quel pays est le mieux classé ?',lab:t=>CO[t][1]}
+};
+const qpool=k=>CO.map((_,i)=>i).filter(i=>(M.opt.lvl||KNOWN.has(CO[i][0]))&&(!M.opt.reg||CO[i][2]===REG[M.opt.reg])&&(!Q[k].ok||Q[k].ok(i)));
+function question(){
+  if(V.k==='duel'){for(let n=0;n<500;n++){const cat=Math.random()*CA.length|0,l=shuf(V.pool.filter(i=>CA[cat].r[i]!=null),Math.random).slice(0,2);if(l.length<2)continue;const[a,b]=l,d=CA[cat].r[a]-CA[cat].r[b];if(Math.abs(d)<8)continue;V.cur={cat,o:l,t:d<0?a:b};return}}
+  if(!V.list.length)V.list=shuf(V.pool,Math.random);
+  const t=V.list.pop(),near=shuf(V.full.filter(i=>i!==t&&CO[i][2]===CO[t][2]),Math.random),far=shuf(V.full.filter(i=>i!==t&&CO[i][2]!==CO[t][2]),Math.random);
+  V.cur={t,o:shuf([t,...near.concat(far).slice(0,3)],Math.random)};
+}
+function quiz(k,only){const full=qpool(k),pool=only||full;
+  V={s:'quiz',k,pool,full:full.length>3?full:CO.map((_,i)=>i).filter(i=>!Q[k].ok||Q[k].ok(i)),list:shuf(pool,Math.random),n:0,names:only?['']:M.opt.mode?M.names.slice():[''],len:only?0:M.opt.qlen,only,type:M.opt.qtype&&k!=='duel',miss:[],ans:null};
+  V.ok=V.names.map(()=>0);question();draw();$('#ty')?.focus()}
+function answer(t){if(V.ans!=null)return;const g=t===V.cur.t;V.ans=t;if(g)V.ok[V.n%V.names.length]++;else if(!V.miss.includes(V.cur.t))V.miss.push(V.cur.t);
+  const n=V.n;draw();toast(g?'Bravo !':'Raté',g?'':'Réponse : '+Q[V.k].lab(V.cur.t));if(g&&V.k!=='duel')setTimeout(()=>{if(V.s==='quiz'&&V.n===n&&V.ans!=null&&!$('.sheet'))qnext()},1000)}
+function qnext(){const len=V.only?V.only.length:[10,20,0][V.len]*V.names.length;
+  if(len?V.n+1>=len:V.ans!==V.cur.t){V.s='qend';const b=Math.max(...V.ok);V.rec=!V.only&&b>(M.qb[V.k]||0);if(V.rec){M.qb[V.k]=b;save()}return draw()}
+  V.n++;V.ans=null;question();draw();$('#ty')?.focus()}
+function suggest(v){const q=norm(v),l=q.length<2?[]:V.full.filter(i=>norm(Q[V.k].lab(i)).split(/[ '’-]/).some(w=>w.startsWith(q))||norm(Q[V.k].lab(i)).startsWith(q)).slice(0,4);
+  $('#sg').innerHTML=l.map(i=>`<button class="ansb" data-a="ans" data-t="${i}">${esc(Q[V.k].lab(i))}</button>`).join('')}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Code copié',t)}catch{sheet('Code de la grille',`<p class="note">Appuie longuement pour copier.</p><input class="in" readonly value="${t}">`)}}
+const srcOwn=i=>({id:'own'+M.own[i].t,n:M.own[i].n,e:'⭐',c:OWN,own:i});
+const strip=p=>({id:p.id,n:p.n,e:p.e,c:p.c});
+
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const ACT={
+jeux(){go({s:'jeux'})},pays(){go({s:'pays'})},quiz(d){quiz(d.k)},qredo(){quiz(V.k,V.miss.slice())},ans(d){answer(+d.t)},qnext(){qnext()},
+lucky(){country(Math.random()*CO.length|0)},chip(d){tapC(+d.i)},slot(d){tapS(+d.j)},valid(){validate()},
+day(){const t=today();go({s:'setup',src:{id:'jour',n:'Grille du jour',e:'📅',c:['#a06a00','#5f3d00'],day:t},cats:randomCats([],rng(t*7919))})},
+home(){go({s:'home'})},resume(){go({s:'play',spin:true})},
+rnd(){go({s:'setup',src:{id:'alea',n:'Aléatoire',e:'🎲',c:RND},cats:randomCats()})},
+reroll(){V.cats=randomCats();draw()},
+swap(d){const i=+d.i,k=V.cats.filter((_,j)=>j!==i),old=V.cats[i];let n;for(let t=0;t<20&&(n==null||n===old);t++)n=randomCats(k)[7];V.cats[i]=n;draw()},
+pre(d){const p=PRE[d.i];go({s:'setup',src:strip(p),cats:p.k.map(k=>BY[k])})},
+own(d){const o=M.own[d.i];const c=o.k.map(k=>BY[k]).filter(x=>x!=null);go({s:'setup',src:srcOwn(d.i),cats:c.length<8?randomCats(c):c})},
+delown(){M.own.splice(V.src.own,1);save();go({s:'home'});toast('Grille supprimée')},
+pick(){go({s:'pick',cats:[],src:{id:'perso',n:'Mes catégories',e:'🎛️',c:OWN}})},
+tog(d){const c=+d.c,i=V.cats.indexOf(c);if(i>=0)V.cats.splice(i,1);else if(V.cats.length<8)V.cats.push(c);else return toast('Déjà 8 catégories','Retires-en une d’abord');draw()},
+fill(){V.cats=V.cats.length>7?randomCats():randomCats(V.cats);draw()},
+grp(d){V.g=d.g;V.q='';const p=$('.chips').scrollLeft;draw();$('.chips').scrollLeft=p;$('#ps').scrollTop=0},
+keep(){sheet('Garder cette grille',`<div class="set"><input class="in" id="gn" maxlength="22" placeholder="Nom de la grille" aria-label="Nom de la grille"><button class="big" data-a="keepok">Enregistrer</button></div>`);$('#gn').focus()},
+keepok(){const n=$('#gn').value.trim()||'Ma grille '+(M.own.length+1);M.own.unshift({n,t:Date.now(),k:V.cats.map(c=>CA[c].id)});save();$('.sheet').remove();V.src=srcOwn(0);V.s='setup';draw();toast('Grille enregistrée','Elle est sur l’accueil')},
+start(){const d=V.src.day;start(V.cats.slice(),strip(V.src),d?{seed:d%60466176,lvl:0,reg:0,day:d}:{})},
+put(d){place(+d.j)},
+joker(){if(busy)return;const r=run();[r.ct[r.pos],r.jk]=[r.spare,true];save();go({s:'play',spin:true})},
+again(){sheet('Recommencer ?',`<div class="set"><button class="big" data-a="next">Nouveaux pays</button><button class="big lite" data-a="same">Reprendre la même grille du début</button></div>`)},
+same(){const g=M.game;start(g.cats,g.src,g)},
+next(){const g=M.game;start(g.src.id==='alea'?randomCats():g.cats,g.src.id==='jour'?{...g.src,id:'code',n:'Grille libre'}:g.src,{style:g.style,lvl:g.lvl,reg:g.reg})},
+who(d){V.p=+d.p;draw()},perf(d){V.perf=+d.v;const y=$('.scr').scrollTop;draw();$('.scr').scrollTop=y},
+detail(d){info(+d.c,+d.t)},info(d){info(+d.c,d.t!=null?+d.t:null)},country(d){country(+d.t)},
+share(){copy(code(M.game))},
+shut(){$('.sheet')?.remove()},
+opts(){sheet('Réglages de partie',`<div id="os">${optsHTML()}</div>`)},
+opt(d){M.opt[d.k]=+d.v;save();if($('#os'))$('#os').innerHTML=optsHTML();else{const y=$('.scr').scrollTop;draw();$('.scr').scrollTop=y}},
+addp(){M.names.push('Joueur '+(M.names.length+1));save();$('#os').innerHTML=optsHTML()},
+delp(d){M.names.splice(d.i,1);save();$('#os').innerHTML=optsHTML()},
+ranks(){go({s:'ranks'})},hist(){go({s:'hist'})},
+code(){sheet('Jouer la grille d’un ami',`<div class="set"><small>Le code donne les mêmes pays dans le même ordre. On le copie depuis l’écran de fin.</small><input class="in" id="cd" autocapitalize="characters" autocomplete="off" placeholder="Code de 24 caractères" aria-label="Code"><button class="big" data-a="codeok">Jouer</button></div>`)},
+codeok(){const g=decode($('#cd').value);if(typeof g==='string')return toast(g);start(g.cats,{id:'code',n:'Grille partagée',e:'🔗',c:RND},g)},
+rules(){sheet('Règles',`<div class="set"><p>Huit pays arrivent un par un. Pour chacun, choisissez la catégorie où il est le mieux classé au monde. Chaque catégorie ne sert qu’une fois.</p><p>Le rang devient vos points : 1er = 1 point, 30e = 30 points. Au-delà du 100e, ou si le pays ne produit rien, c’est 100 points.</p><p>Trois façons de jouer : classique, inversé (les catégories arrivent, vous choisissez le pays) et tout d’un coup (les 8 pays sont visibles et vous les rangez librement).</p><p>Le plus petit total gagne. À la fin, la partie parfaite montre le meilleur total possible avec ces huit pays.</p></div>`)}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  if(b.classList.contains('sheet')&&e.target!==b)return;
+  if(b.dataset.a==='shut'&&$('#os')){$('.sheet').remove();if(['home','setup','jeux'].includes(V.s))draw();return}
+  ACT[b.dataset.a](b.dataset)});
+app.addEventListener('keydown',e=>{if(e.target.id==='ty'&&e.key==='Enter')$('#sg .ansb')?.click()});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='ty')return suggest(t.value);if(t.id==='q'){V.q=t.value;draw()}else if(t.dataset.n!=null){M.names[t.dataset.n]=t.value.trim()||'Joueur '+(+t.dataset.n+1);save()}});
+if(M.game&&(!M.game.src||M.game.ver&&M.game.ver!==DATA.ver||M.game.cats.some(c=>!CA[c])||M.game.style==null))M.game=null;
+draw();
+if('serviceWorker'in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}

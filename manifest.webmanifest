@@ -1,0 +1,1 @@
+{"name": "Planète huit", "short_name": "Planète 8", "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#40207f", "theme_color": "#6d3fc4", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
