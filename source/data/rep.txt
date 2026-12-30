@@ -1,0 +1,38 @@
+Varanus komodoensis|Dragon de Komodo|🦎|A|20
+Vipera berus|Vipère péliade|🐍|EA|
+Vipera aspis|Vipère aspic|🐍|E|
+Crocodylus porosus|Crocodile marin|🐊|AO|27
+Crocodylus niloticus|Crocodile du Nil|🐊|F|30
+Ophiophagus hannah|Cobra royal|🐍|A|
+Naja naja|Cobra indien|🐍|A|
+Gavialis gangeticus|Gavial du Gange|🐊|A|
+Natrix natrix|Couleuvre à collier|🐍|EA|
+Anguis fragilis|Orvet|🐍|E|
+Chelonia mydas|Tortue verte|🐢|FAMO|35
+Dermochelys coriacea|Tortue luth|🐢|EFAMO|35
+Caretta caretta|Tortue caouanne|🐢|EFAMO|24
+Eretmochelys imbricata|Tortue imbriquée|🐢|FAMO|
+Dendroaspis polylepis|Mamba noir|🐍|F|16
+Eunectes murinus|Anaconda vert|🐍|M|16
+Boa constrictor|Boa constricteur|🐍|M|
+Alligator mississippiensis|Alligator d’Amérique|🐊|M|32
+Heloderma suspectum|Monstre de Gila|🦎|M|
+Malayopython reticulatus|Python réticulé|🐍|A|
+Python regius|Python royal|🐍|F|
+Amblyrhynchus cristatus|Iguane marin|🦎|M|
+Iguana iguana|Iguane vert|🦎|M|35
+Zootoca vivipara|Lézard vivipare|🦎|EA|
+Podarcis muralis|Lézard des murailles|🦎|E|
+Lacerta viridis|Lézard vert|🦎|E|
+Testudo hermanni|Tortue d’Hermann|🐢|E|0.5
+Chelonoidis niger|Tortue géante des Galápagos|🐢|M|0.3
+Aldabrachelys gigantea|Tortue géante des Seychelles|🐢|F|0.5
+Caiman crocodilus|Caïman à lunettes|🐊|M|
+Chamaeleo chamaeleon|Caméléon commun|🦎|EF|
+Eublepharis macularius|Gecko léopard|🦎|A|
+Pogona vitticeps|Pogona|🦎|O|
+Moloch horridus|Moloch|🦎|O|
+Chlamydosaurus kingii|Lézard à collerette|🦎|O|
+Macrochelys temminckii|Tortue alligator|🐢|M|
+Trachemys scripta|Tortue de Floride|🐢|M|
+Sphenodon punctatus|Sphénodon|🦎|O|24

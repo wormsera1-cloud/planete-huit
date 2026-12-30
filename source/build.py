@@ -127,23 +127,36 @@ for c in CATS:
     print(f"{c['id']:14} {n:4} {c['y'][:30]:30} {[k+' '+format(v,'.4g') for v,k in s[:6]]} FRA {o.get('FRA')}")
 assert len({c['id'] for c in cats})==len(cats)
 print(len(cats),'catégories',len(countries),'pays')
-B='/tmp/w/build/';OUT='/tmp/w/out/';os.makedirs(OUT,exist_ok=True)
-data=json.dumps(dict(ver=int(os.environ.get('VER','1')),when='décembre 2026',countries=countries,rest=geo_['rest'],cats=cats),ensure_ascii=False,separators=(',',':')).replace('},{"id"','},\n{"id"')
+import hashlib,glob
+B='/tmp/w/build/';OUT='/tmp/w/out/'
+for o in('pwa/','art/'):
+    os.makedirs(OUT+o,exist_ok=True)
+    for f in glob.glob(OUT+o+'*-*.js'): os.remove(f)
+exec(open(B+'decks.py').read())
+DK=decks(countries)
+for d in DK: print(d['id'],len(d['items']),'éléments',len(d['cats']),'catégories')
+J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+data=J(dict(ver=int(os.environ.get('VER','1')),when='décembre 2026',countries=countries,rest=geo_['rest'],cats=cats)).replace('},{"id"','},\n{"id"')
+dt='window.DECKS='+J(DK)+';'; dn='d-'+hashlib.sha1(dt.encode()).hexdigest()[:8]+'.js'
+for o in('pwa/','art/'): open(OUT+o+dn,'w').write(dt)
+PK=packs([OUT+'pwa/',OUT+'art/'])
+print(dn,len(dt)//1024,'Ko')
 font=base64.b64encode(open('/tmp/w/font/package/files/baloo-2-latin-wght-normal.woff2','rb').read()).decode()
 css="@font-face{font-family:'Baloo 2 Variable';font-weight:400 800;src:url(data:font/woff2;base64,"+font+") format('woff2')}\n"+open(B+'app.css').read()
 def page(pwa):
     return f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Planète huit</title>
-<meta name="claude:search" content="Jeu de géographie pour téléphone, en français. Huit pays arrivent un par un et on place chacun dans un classement mondial ; le plus petit total gagne. Grilles prêtes, aléatoires ou composées, partie parfaite affichée à la fin. Écran violet, carte blanche, drapeaux. Du même genre que GeoHunter.">
+<meta name="claude:search" content="Jeu de culture générale pour téléphone, en français : géographie, animaux et sport. Huit pays, animaux ou sportifs arrivent un par un et on place chacun dans un classement ; le plus petit total gagne. Grilles prêtes, aléatoires ou composées, partie parfaite affichée à la fin. Écran violet, carte blanche, drapeaux. Du même genre que GeoHunter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6d3fc4">
 {'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Planète 8">' if pwa else ''}
 <style>{css}</style></head><body><div id="app"></div>
-<script>const DATA={data};</script>
+<script src="{dn}"></script>
+<script>const DATA={data},PACKS={J(PK)};</script>
 <script>{open(B+'app.js').read()}</script></body></html>'''
 os.makedirs(OUT+'pwa',exist_ok=True);os.makedirs(OUT+'art',exist_ok=True)
 import hashlib
 h=hashlib.sha1(page(1).encode()).hexdigest()[:10]
-open(OUT+'pwa/sw.js','w').write("const C='planete8-"+h+"',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];\nself.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));\nself.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('planete8-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));\nself.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});\n")
+open(OUT+'pwa/sw.js','w').write(open(B+'sw.js').read().replace('@@C',h).replace('@@F',json.dumps(['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png',dn])).replace('@@P',json.dumps(PK)))
 json.dump(dict(name='Planète huit',short_name='Planète 8',lang='fr',start_url='./',scope='./',display='standalone',orientation='portrait',background_color='#40207f',theme_color='#6d3fc4',icons=[dict(src='icon-180.png',sizes='180x180',type='image/png'),dict(src='icon-512.png',sizes='512x512',type='image/png')]),open(OUT+'pwa/manifest.webmanifest','w'),ensure_ascii=False)
 open(OUT+'pwa/index.html','w').write(page(1));open(OUT+'art/index.html','w').write(page(0))
 print(os.path.getsize(OUT+'art/index.html')//1024,'Ko')

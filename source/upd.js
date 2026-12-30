@@ -5,5 +5,5 @@ const s=http.createServer((q,r)=>{let f=q.url.split('?')[0].slice(1)||'index.htm
 (async()=>{const b=await chromium.launch(),c=await b.newContext(),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
 const h=()=>p.evaluate(async()=>(await caches.keys()).join()+' page='+document.documentElement.outerHTML.length+' '+Object.keys(JSON.parse(localStorage.planete8||'{}').best||{}).length);
 await p.goto('http://localhost:8123/');await p.waitForTimeout(1500);await p.evaluate(()=>{localStorage.planete8=JSON.stringify({best:{classique:200},names:['A','B'],hist:[],own:[],day:{},qb:{}})});await p.reload();console.log('ancienne',await h());
-dir=B;await p.reload();await p.waitForTimeout(2500);console.log('1re ouverture',await h());await p.reload();await p.waitForTimeout(800);console.log('2e ouverture',await h(), fs.readFileSync(B+'/sw.js','utf8').slice(0,30));
+dir=B;await p.reload();await p.waitForTimeout(5000);console.log('1re ouverture',await h());await p.reload();await p.waitForTimeout(800);console.log('2e ouverture',await h(), fs.readFileSync(B+'/sw.js','utf8').slice(0,30));
 s.close();await c.setOffline(true);await p.reload();await p.waitForTimeout(500);console.log('hors connexion :',await p.locator('.hero h1').innerText());await b.close();process.exit()})()

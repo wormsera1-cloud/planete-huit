@@ -1,0 +1,182 @@
+Panthera leo|Lion|🦁|FA|80
+Panthera tigris|Tigre|🐅|A|65
+Canis lupus|Loup gris|🐺|EAM|60
+Panthera pardus|Léopard|🐆|FA|58
+Sus scrofa|Sanglier|🐗|EAF|48
+Vulpes vulpes|Renard roux|🦊|EAMF|50
+Ursus maritimus|Ours blanc|🐻‍❄️|EMA|40
+Acinonyx jubatus|Guépard|🐆|FA|110
+Hippopotamus amphibius|Hippopotame|🦛|F|30
+Ailuropoda melanoleuca|Panda géant|🐼|A|32
+Ursus arctos|Ours brun|🐻|EAM|56
+Bubalus bubalis|Buffle d’Asie|🐃|A|48
+Panthera onca|Jaguar|🐆|M|80
+Alces alces|Élan|🫎|EAM|56
+Phascolarctos cinereus|Koala|🐨|O|30
+Puma concolor|Puma|🐈|M|72
+Meles meles|Blaireau européen|🦡|EA|30
+Mustela nivalis|Belette|🦦|EAMF|24
+Rangifer tarandus|Renne|🦌|EAM|80
+Lutra lutra|Loutre d’Europe|🦦|EAF|24
+Mus musculus|Souris grise|🐭|EAFMO|13
+Ornithorhynchus anatinus|Ornithorynque|🦆|O|8
+Odobenus rosmarus|Morse|🦭|EMA|35
+Orcinus orca|Orque|🐋|EAFMO|56
+Lynx lynx|Lynx boréal|🐈|EA|70
+Ailurus fulgens|Panda roux|🦊|A|38
+Sciurus vulgaris|Écureuil roux|🐿️|EA|20
+Procyon lotor|Raton laveur|🦝|ME|24
+Balaenoptera musculus|Baleine bleue|🐋|EAFMO|50
+Mustela erminea|Hermine|🦦|EAM|32
+Caracal caracal|Caracal|🐱|FA|80
+Cervus elaphus|Cerf élaphe|🦌|EA|65
+Canis latrans|Coyote|🐺|M|69
+Cavia porcellus|Cochon d’Inde|🐹|M|
+Capreolus capreolus|Chevreuil|🦌|E|60
+Orycteropus afer|Oryctérope|🐜|F|40
+Syncerus caffer|Buffle d’Afrique|🐃|F|57
+Gulo gulo|Glouton|🦡|EAM|48
+Felis silvestris|Chat sauvage|🐱|EAF|48
+Vulpes lagopus|Renard polaire|🦊|EAM|48
+Lama glama|Lama|🦙|M|45
+Camelus dromedarius|Dromadaire|🐪|FAO|65
+Leptailurus serval|Serval|🐆|F|80
+Oryctolagus cuniculus|Lapin de garenne|🐇|EFO|45
+Camelus bactrianus|Chameau|🐫|A|65
+Okapia johnstoni|Okapi|🦓|F|60
+Pan paniscus|Bonobo|🐵|F|40
+Pan troglodytes|Chimpanzé|🐒|F|40
+Ursus americanus|Ours noir|🐻|M|48
+Elephas maximus|Éléphant d’Asie|🐘|A|25
+Martes martes|Martre des pins|🦦|EA|
+Bison bison|Bison d’Amérique|🦬|M|55
+Bison bonasus|Bison d’Europe|🦬|E|56
+Aepyceros melampus|Impala|🦌|F|80
+Suricata suricatta|Suricate|🦡|F|32
+Lycaon pictus|Lycaon|🐕|F|66
+Sarcophilus harrisii|Diable de Tasmanie|🐾|O|25
+Mellivora capensis|Ratel|🦡|FA|30
+Leopardus pardalis|Ocelot|🐆|M|61
+Lepus europaeus|Lièvre d’Europe|🐇|EA|72
+Loxodonta africana|Éléphant de savane|🐘|F|40
+Cuon alpinus|Dhole|🐕|A|55
+Vulpes zerda|Fennec|🦊|F|32
+Monodon monoceros|Narval|🐳|EM|
+Rupicapra rupicapra|Chamois|🐐|EO|50
+Ceratotherium simum|Rhinocéros blanc|🦏|F|50
+Ondatra zibethicus|Rat musqué|🐀|ME|
+Megaptera novaeangliae|Baleine à bosse|🐋|EAFMO|27
+Mustela putorius|Putois|🦦|E|
+Lynx rufus|Lynx roux|🐈|M|48
+Castor fiber|Castor d’Europe|🦫|EA|24
+Delphinapterus leucas|Béluga|🐳|EAM|22
+Dama dama|Daim|🦌|EA|65
+Ovibos moschatus|Bœuf musqué|🐂|ME|60
+Diceros bicornis|Rhinocéros noir|🦏|F|55
+Erinaceus europaeus|Hérisson|🦔|E|6
+Neofelis nebulosa|Panthère nébuleuse|🐆|A|64
+Dugong dugon|Dugong|🦭|FAO|22
+Helarctos malayanus|Ours malais|🐻|A|48
+Martes foina|Fouine|🦦|EA|
+Rattus norvegicus|Rat brun|🐀|EAFMO|13
+Lynx pardinus|Lynx ibérique|🐈|E|70
+Enhydra lutris|Loutre de mer|🦦|MA|9
+Talpa europaea|Taupe d’Europe|🐾|E|4
+Macaca mulatta|Macaque rhésus|🐒|A|
+Saiga tatarica|Saïga|🐐|A|80
+Rhinoceros unicornis|Rhinocéros indien|🦏|A|55
+Crocuta crocuta|Hyène tachetée|🐾|F|60
+Vicugna vicugna|Vigogne|🦙|M|47
+Myocastor coypus|Ragondin|🦫|ME|
+Lynx canadensis|Lynx du Canada|🐈|M|48
+Rhinoceros sondaicus|Rhinocéros de Java|🦏|A|48
+Lepus timidus|Lièvre variable|🐇|EA|64
+Hyaena hyaena|Hyène rayée|🐾|FA|50
+Cervus nippon|Cerf sika|🦌|A|48
+Antilope cervicapra|Antilope cervicapre|🦌|A|80
+Antidorcas marsupialis|Springbok|🦌|F|88
+Dicerorhinus sumatrensis|Rhinocéros de Sumatra|🦏|A|40
+Mustela lutreola|Vison d’Europe|🦦|E|
+Puma yagouaroundi|Jaguarondi|🐈|M|
+Melursus ursinus|Ours lippu|🐻|A|32
+Taurotragus oryx|Éland du Cap|🐂|F|40
+Capra ibex|Bouquetin des Alpes|🐐|E|
+Phoca vitulina|Phoque commun|🦭|EMA|19
+Tursiops truncatus|Grand dauphin|🐬|EAFMO|35
+Lemur catta|Maki catta|🐒|F|
+Daubentonia madagascariensis|Aye-aye|🐒|F|
+Tremarctos ornatus|Ours à lunettes|🐻|M|48
+Balaenoptera physalus|Rorqual commun|🐋|EAFMO|46
+Glis glis|Loir gris|🐭|E|
+Bos grunniens|Yack|🐂|A|
+Nasalis larvatus|Nasique|🐵|A|24
+Equus quagga|Zèbre des plaines|🦓|F|65
+Macaca sylvanus|Macaque berbère|🐒|FE|
+Balaena mysticetus|Baleine boréale|🐋|EAM|10
+Phacochoerus africanus|Phacochère|🐗|F|55
+Mandrillus sphinx|Mandrill|🐵|F|40
+Setonix brachyurus|Quokka|🦘|O|
+Castor canadensis|Castor du Canada|🦫|ME|
+Chrysocyon brachyurus|Loup à crinière|🦊|M|75
+Halichoerus grypus|Phoque gris|🦭|EM|
+Antilocapra americana|Pronghorn|🦌|M|88
+Giraffa camelopardalis|Girafe|🦒|F|60
+Hydrurga leptonyx|Léopard de mer|🦭|O|37
+Oreamnos americanus|Chèvre des Rocheuses|🐐|M|24
+Leopardus wiedii|Margay|🐆|M|
+Delphinus delphis|Dauphin commun|🐬|EAFMO|60
+Myrmecophaga tridactyla|Tamanoir|🐜|M|50
+Eschrichtius robustus|Baleine grise|🐋|MA|17
+Equus grevyi|Zèbre de Grévy|🦓|F|64
+Macaca fuscata|Macaque japonais|🐒|A|
+Papio hamadryas|Babouin hamadryas|🐒|FA|
+Potos flavus|Kinkajou|🐒|M|
+Odocoileus virginianus|Cerf de Virginie|🦌|M|64
+Phocoena phocoena|Marsouin commun|🐬|EMA|25
+Didelphis virginiana|Opossum de Virginie|🐀|M|7
+Pongo pygmaeus|Orang-outan de Bornéo|🦧|A|
+Gorilla gorilla|Gorille de l’Ouest|🦍|F|40
+Tapirus indicus|Tapir de Malaisie|🐖|A|
+Tapirus terrestris|Tapir du Brésil|🐖|M|48
+Connochaetes taurinus|Gnou bleu|🐂|F|80
+Tachyglossus aculeatus|Échidné|🦔|O|2
+Pteronura brasiliensis|Loutre géante|🦦|M|14
+Trichechus manatus|Lamantin des Caraïbes|🦭|M|25
+Mirounga leonina|Éléphant de mer du Sud|🦭|O|
+Suncus etruscus|Musaraigne étrusque|🐁|EFA|
+Marmota marmota|Marmotte des Alpes|🦫|E|16
+Procavia capensis|Daman du Cap|🐹|FA|
+Mesocricetus auratus|Hamster doré|🐹|A|
+Heterocephalus glaber|Rat-taupe nu|🐀|F|
+Nasua nasua|Coati roux|🦝|M|27
+Eudorcas thomsonii|Gazelle de Thomson|🦌|F|80
+Tragelaphus strepsiceros|Grand koudou|🦌|F|60
+Pipistrellus pipistrellus|Pipistrelle commune|🦇|EA|
+Pteropus giganteus|Roussette géante indienne|🦇|A|
+Desmodus rotundus|Vampire commun|🦇|M|
+Macropus rufus|Kangourou roux|🦘|O|60
+Vombatus ursinus|Wombat|🐨|O|40
+Physeter catodon|Cachalot|🐳|EAFMO|37
+Bradypus variegatus|Paresseux à trois doigts|🦥|M|0.3
+Dasypus novemcinctus|Tatou à neuf bandes|🐾|M|48
+Hydrochoerus hydrochaeris|Capybara|🦫|M|35
+Hystrix cristata|Porc-épic à crête|🦔|FE|
+Chinchilla lanigera|Chinchilla|🐭|M|
+Uncia uncia|Panthère des neiges|🐆|A|64
+Felis catus|Chat domestique|🐈|EAFMO|48
+Equus caballus|Cheval|🐎|EAFMO|88
+Bos taurus|Vache|🐄|EAFMO|40
+Ovis aries|Mouton|🐑|EAFMO|40
+Capra hircus|Chèvre|🐐|EAFMO|
+Equus asinus|Âne|🫏|FEAMO|50
+Tragelaphus eurycerus|Bongo|🦌|F|70
+Vicugna pacos|Alpaga|🦙|M|56
+Zalophus californianus|Otarie de Californie|🦭|M|40
+Callithrix jacchus|Ouistiti commun|🐒|M|
+Saimiri sciureus|Saïmiri|🐒|M|
+Manis javanica|Pangolin javanais|🦔|A|
+Canis aureus|Chacal doré|🐺|AEF|
+Oryx gazella|Oryx gazelle|🦌|F|60
+Galago senegalensis|Galago du Sénégal|🐒|F|
+Choloepus hoffmanni|Paresseux à deux doigts|🦥|M|
+Canis familiaris|Chien|🐕|EAFMO|72

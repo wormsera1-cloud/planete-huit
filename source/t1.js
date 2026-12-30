@@ -10,7 +10,7 @@ run('1day',async(p,S)=>{await p.click('[data-k=style][data-v="2"]');await p.clic
  for(let i=0;i<3;i++){await p.locator('button.slot').first().click();if(i==1){await p.waitForTimeout(1200);await S(3)}await p.waitForTimeout(1800)}
  await p.reload();if(await p.locator('text=En cours, à terminer').count()!==1)console.log('pas en cours');
  // autre partie entre-temps
- await p.click('[data-a=rnd]');await p.click('[data-a=start]');await p.waitForTimeout(700);await p.click('[data-a=home]');await p.click('[data-a=day]');await p.waitForTimeout(700);console.log('reprise pos',(await st(p)).dg.runs[0].pos,(await st(p)).game.day);
+ await p.click('[data-a=rnd]');await p.click('[data-a=start]');await p.waitForTimeout(700);await p.click('[data-a=home]');await p.click('[data-a=day]');await p.waitForTimeout(700);console.log('reprise pos',(await st(p)).dgs.geo.runs[0].pos,(await st(p)).game.day);
  for(let i=3;i<8;i++){await p.locator('button.slot').first().click();await p.waitForTimeout(i==7?2500:1800)}await S(4);console.log('fin',await p.locator('.foot').innerText());await p.locator('.scr').evaluate(e=>e.scrollTop=9999);await S(5);
  await p.click('.top [data-a=home]');await p.click('[data-a=day]');console.log('retour jour ->',await p.locator('.foot').innerText());await p.click('[data-a=sendday]');await p.waitForTimeout(200);console.log(await p.locator('.sheet textarea').count()?await p.inputValue('.sheet textarea'):await p.evaluate(()=>navigator.clipboard.readText().catch(e=>'copié ?')))}),
 run('1fav',async(p,S)=>{await p.click('[data-a=rnd]');await S(1);await p.locator('.ib').first().click();await p.waitForTimeout(300);await S(2);await p.locator('.sheet [data-v="-1"]').click();await p.waitForTimeout(200);await S(3);await p.click('.sheet .ic');

@@ -1,0 +1,174 @@
+Struthio camelus|Autruche|F|1
+Dromaius novaehollandiae|Émeu|O|1
+Rhea americana|Nandou d’Amérique|M|1
+Casuarius casuarius|Casoar à casque|O|1
+Apteryx australis|Kiwi austral|O|1
+Aptenodytes forsteri|Manchot empereur|O|1
+Aptenodytes patagonicus|Manchot royal|O|1
+Pygoscelis adeliae|Manchot Adélie|O|0
+Spheniscus demersus|Manchot du Cap|F|0
+Spheniscus humboldti|Manchot de Humboldt|M|0
+Eudyptula minor|Manchot pygmée|O|0
+Diomedea exulans|Albatros hurleur|O|1
+Fregata magnificens|Frégate superbe|M|0
+Morus bassanus|Fou de Bassan|E|1
+Sula nebouxii|Fou à pieds bleus|M|1
+Pelecanus onocrotalus|Pélican blanc|EFA|1
+Pelecanus crispus|Pélican frisé|EA|0
+Phalacrocorax carbo|Grand Cormoran|EAFMO|1
+Ardea cinerea|Héron cendré|EAF|1
+Ardea alba|Grande Aigrette|EAFMO|1
+Egretta garzetta|Aigrette garzette|EAF|0
+Bubulcus ibis|Héron garde-bœufs|EAFMO|0
+Ciconia ciconia|Cigogne blanche|EF|1
+Ciconia nigra|Cigogne noire|EAF|0
+Leptoptilos crumeniferus|Marabout d’Afrique|F|1
+Balaeniceps rex|Bec-en-sabot du Nil|F|1
+Threskiornis aethiopicus|Ibis sacré|F|1
+Eudocimus ruber|Ibis rouge|M|0
+Platalea leucorodia|Spatule blanche|EAF|0
+Phoenicopterus roseus|Flamant rose|EFA|1
+Phoenicopterus ruber|Flamant des Caraïbes|M|0
+Anas platyrhynchos|Canard colvert|EAMO|1
+Aix galericulata|Canard mandarin|AE|1
+Cairina moschata|Canard de Barbarie|M|1
+Anas crecca|Sarcelle d’hiver|EAF|0
+Tadorna tadorna|Tadorne de Belon|EA|0
+Somateria mollissima|Eider à duvet|EM|0
+Anser anser|Oie cendrée|EA|1
+Anser indicus|Oie à tête barrée|A|0
+Branta canadensis|Bernache du Canada|ME|1
+Cygnus olor|Cygne tuberculé|EA|1
+Cygnus atratus|Cygne noir|O|1
+Cygnus cygnus|Cygne chanteur|EA|0
+Aquila chrysaetos|Aigle royal|EAMF|1
+Haliaeetus leucocephalus|Pygargue à tête blanche|M|1
+Haliaeetus albicilla|Pygargue à queue blanche|EA|0
+Harpia harpyja|Harpie féroce|M|1
+Pithecophaga jefferyi|Aigle des Philippines|A|0
+Milvus milvus|Milan royal|E|1
+Milvus migrans|Milan noir|EAFO|0
+Buteo buteo|Buse variable|EA|1
+Accipiter nisus|Épervier d’Europe|EA|1
+Pandion haliaetus|Balbuzard pêcheur|EAFMO|1
+Sagittarius serpentarius|Messager sagittaire|F|1
+Gyps fulvus|Vautour fauve|EA|1
+Aegypius monachus|Vautour moine|EA|0
+Gypaetus barbatus|Gypaète barbu|EAF|1
+Neophron percnopterus|Vautour percnoptère|EAF|0
+Vultur gryphus|Condor des Andes|M|1
+Gymnogyps californianus|Condor de Californie|M|0
+Sarcoramphus papa|Vautour pape|M|0
+Coragyps atratus|Urubu noir|M|0
+Falco peregrinus|Faucon pèlerin|EAFMO|1
+Falco tinnunculus|Faucon crécerelle|EAF|1
+Falco rusticolus|Faucon gerfaut|EAM|0
+Falco columbarius|Faucon émerillon|EAM|0
+Gallus gallus|Coq sauvage|A|1
+Phasianus colchicus|Faisan de Colchide|AEM|1
+Pavo cristatus|Paon bleu|A|1
+Meleagris gallopavo|Dindon sauvage|M|1
+Numida meleagris|Pintade de Numidie|F|1
+Perdix perdix|Perdrix grise|EA|1
+Coturnix coturnix|Caille des blés|EAF|1
+Tetrao urogallus|Grand Tétras|EA|1
+Lagopus muta|Lagopède alpin|EAM|0
+Grus grus|Grue cendrée|EAF|1
+Grus japonensis|Grue du Japon|A|1
+Balearica regulorum|Grue royale|F|0
+Fulica atra|Foulque macroule|EAFO|0
+Gallinula chloropus|Poule d’eau|EAF|1
+Otis tarda|Grande Outarde|EA|0
+Ardeotis kori|Outarde kori|F|0
+Vanellus vanellus|Vanneau huppé|EA|0
+Scolopax rusticola|Bécasse des bois|EA|1
+Numenius arquata|Courlis cendré|EAF|0
+Himantopus himantopus|Échasse blanche|EAFMO|0
+Recurvirostra avosetta|Avocette élégante|EAF|0
+Larus argentatus|Goéland argenté|E|1
+Chroicocephalus ridibundus|Mouette rieuse|EA|1
+Sterna paradisaea|Sterne arctique|EAFMO|1
+Fratercula arctica|Macareux moine|EM|1
+Alca torda|Petit Pingouin|EM|1
+Uria aalge|Guillemot de Troïl|EM|0
+Ectopistes migratorius|Tourte voyageuse|M|0
+Columba livia|Pigeon biset|EAFMO|1
+Columba palumbus|Pigeon ramier|E|1
+Streptopelia decaocto|Tourterelle turque|EA|1
+Goura victoria|Goura de Victoria|O|0
+Cuculus canorus|Coucou gris|EAF|1
+Opisthocomus hoazin|Hoazin|M|0
+Geococcyx californianus|Grand Géocoucou|M|1
+Tyto alba|Chouette effraie|EF|1
+Strix aluco|Chouette hulotte|EA|1
+Athene noctua|Chevêche d’Athéna|EAF|0
+Bubo bubo|Hibou grand-duc|EA|1
+Bubo scandiacus|Harfang des neiges|EAM|1
+Strix nebulosa|Chouette lapone|EAM|0
+Asio otus|Hibou moyen-duc|EAM|0
+Otus scops|Petit-duc scops|EAF|0
+Caprimulgus europaeus|Engoulevent d’Europe|EAF|0
+Apus apus|Martinet noir|EAF|1
+Mellisuga helenae|Colibri d’Elena|M|1
+Archilochus colubris|Colibri à gorge rubis|M|1
+Patagona gigas|Colibri géant|M|0
+Pharomachrus mocinno|Quetzal resplendissant|M|1
+Alcedo atthis|Martin-pêcheur|EAF|1
+Dacelo novaeguineae|Martin-chasseur géant|O|1
+Merops apiaster|Guêpier d’Europe|EAF|1
+Coracias garrulus|Rollier d’Europe|EAF|0
+Upupa epops|Huppe fasciée|EAF|1
+Buceros bicornis|Calao bicorne|A|0
+Ramphastos toco|Toucan toco|M|1
+Dendrocopos major|Pic épeiche|EA|1
+Picus viridis|Pic vert|E|1
+Dryocopus martius|Pic noir|EA|0
+Psittacus erithacus|Perroquet gris du Gabon|F|1
+Ara macao|Ara rouge|M|1
+Ara ararauna|Ara bleu|M|1
+Anodorhynchus hyacinthinus|Ara hyacinthe|M|0
+Cacatua galerita|Cacatoès à huppe jaune|O|1
+Nymphicus hollandicus|Calopsitte|O|1
+Melopsittacus undulatus|Perruche ondulée|O|1
+Psittacula krameri|Perruche à collier|AFE|1
+Strigops habroptila|Kakapo|O|1
+Nestor notabilis|Kéa|O|0
+Menura novaehollandiae|Ménure superbe|O|0
+Corvus corax|Grand Corbeau|EAM|1
+Corvus corone|Corneille noire|EA|1
+Pica pica|Pie bavarde|EA|1
+Garrulus glandarius|Geai des chênes|EA|1
+Cyanocitta cristata|Geai bleu|M|0
+Coloeus monedula|Choucas des tours|EA|0
+Oriolus oriolus|Loriot d’Europe|EAF|0
+Alauda arvensis|Alouette des champs|EA|1
+Hirundo rustica|Hirondelle rustique|EAFM|1
+Delichon urbicum|Hirondelle de fenêtre|EAF|0
+Parus major|Mésange charbonnière|EA|1
+Cyanistes caeruleus|Mésange bleue|E|1
+Aegithalos caudatus|Mésange à longue queue|EA|0
+Sitta europaea|Sittelle torchepot|EA|0
+Troglodytes troglodytes|Troglodyte mignon|EA|1
+Regulus regulus|Roitelet huppé|EA|1
+Cinclus cinclus|Cincle plongeur|EA|0
+Bombycilla garrulus|Jaseur boréal|EAM|0
+Turdus merula|Merle noir|EA|1
+Turdus philomelos|Grive musicienne|EA|1
+Erithacus rubecula|Rouge-gorge|E|1
+Luscinia megarhynchos|Rossignol philomèle|EAF|1
+Phoenicurus phoenicurus|Rougequeue à front blanc|EAF|0
+Sylvia atricapilla|Fauvette à tête noire|EF|0
+Sturnus vulgaris|Étourneau sansonnet|EAMO|1
+Acridotheres tristis|Martin triste|AO|0
+Passer domesticus|Moineau domestique|EAFMO|1
+Fringilla coelebs|Pinson des arbres|EA|1
+Carduelis carduelis|Chardonneret élégant|EA|1
+Chloris chloris|Verdier d’Europe|EA|0
+Pyrrhula pyrrhula|Bouvreuil pivoine|EA|1
+Serinus canaria|Canari|E|1
+Loxia curvirostra|Bec-croisé des sapins|EAM|0
+Emberiza hortulana|Bruant ortolan|EAF|0
+Cardinalis cardinalis|Cardinal rouge|M|1
+Taeniopygia guttata|Diamant mandarin|O|1
+Turdus migratorius|Merle d’Amérique|M|0
+Mimus polyglottos|Moqueur polyglotte|M|0
