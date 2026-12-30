@@ -1,5 +1,5 @@
 /* ---------- jeu du jour : un jeu différent chaque jour, le même pour tous, un seul essai, un score sur 1 000 ---------- */
-const DB='@@DB',JC=['#c8890a','#7a4a00'];
+const [DB,DK_]='@@DB'.split(' '),JC=['#c8890a','#7a4a00'];
 /* g : grille [paquet, façon] ; q : quiz [paquet, jeu] ; f : fusée [univers] */
 const JL=[['g','pays',0],['q','pays','flag'],['g','mix',2],['f','geo'],['q','pays','cap'],['g','foot',0],['q','mix','fam'],['g','pays',1],['f','an'],['q','pays','shape'],['g','oi',0],['q','foot','nat'],['g','vil',2],['f','sp'],['q','pays','map'],['g','bas',0],['q','pays','duel'],['g','mam',1],['q','vil','nat'],['g','f1',2],['q','mix','duel'],['g','ten',0],['g','pays',2],['q','ten','nat']];
 const jn=t=>Math.floor(Date.UTC(t/10000|0,(t/100|0)%100-1,t%100)/864e5),JU=j=>j[0]==='f'?j[1]:deckOf(j[1]).u;
@@ -50,17 +50,17 @@ jour(){jclean();const t=today(),j=jour(t),I=jinfo(j),h=M.jh[t],n=jstreak(),m=jin
   ${past.length?`<div class="lbl">Mes jours d’avant</div><div class="card res" style="padding-block:4px">${past.slice(0,M.jall?400:5).map(d=>{const h=M.jh[d],i=jinfo(h.j.split('-').map((x,k)=>k===2&&/^\d$/.test(x)?+x:x));return`<div class="li"><i class="f">${i.e}</i><span>${i.n}<small>${jlong(+d)}, ${i.s}</small></span><b style="font-size:20px">${fnum(h.p)}</b></div>`}).join('')}</div>`:''}</div>`}
 });
 /* ---------- équipes : classement en ligne, sans compte ---------- */
-const api=(p,o)=>fetch(DB+'/'+p,o).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(Error(),{st:r.status});return j});
+const api=(f,b)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);return fetch(DB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:DK_,'content-type':'application/json'},body:JSON.stringify(b),signal:c.signal}).then(async r=>{const j=await r.json();if(!r.ok)throw Object.assign(Error(),{st:r.status,code:j?.code});return j}).finally(()=>clearTimeout(t))};
 const RC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',alea=(n,a)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>a[x%a.length]).join('');
 const jback=k=>{const d=new Date();d.setDate(d.getDate()-k);return dnum(d)};
 /* envoie les scores des 7 derniers jours pas encore partis, puis relit ceux de l'équipe */
 let busyS=0;async function sync(say){const e=M.eq;if(!DB||!e||busyS)return;busyS=1;let ok=true;
   try{for(let k=6;k>=0;k--){const d=jback(k),h=M.jh[d];if(!h||e.ok[d]||d<e.d)continue;
-      try{await api(`t/${e.c}/s/${d}/${M.tel}.json`,{method:'PUT',body:JSON.stringify({n:e.p,p:h.p,j:h.j,h:{'.sv':'timestamp'}})})}
-      catch(x){if(x.st!==401&&x.st!==403)throw x;/* déjà envoyé une première fois */if(!await api(`t/${e.c}/s/${d}/${M.tel}.json`))throw x}
+      try{await api('score_envoyer',{c:e.c,d,t:M.tel,n:e.p,p:h.p,j:h.j})}/* déjà envoyé : false, sans erreur */
+      catch(x){if(!/^(22|23)/.test(x.code||''))throw x/* score refusé par la base : inutile de réessayer */}
       e.ok[d]=1;save()}
-    e.s=await api(`t/${e.c}/s.json?orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent('"'+jback(6)+'"')}`)||{};e.t=Date.now();save()}
-  catch{ok=false}busyS=0;V.off=!ok;if(V.s==='jour'&&!$('.sheet')){const y=$('.scr').scrollTop;draw();$('.scr').scrollTop=y}if(say)toast(ok?'Classement à jour':'Pas de réseau',ok?'':'Il se mettra à jour plus tard')}
+    e.s=await api('equipe_scores',{c:e.c,d:jback(6)})||{};e.t=Date.now();save()}
+  catch{ok=false}busyS=0;V.off=!ok;if(V.s==='jour'&&!$('.sheet')){const y=$('.scr').scrollTop;draw();$('.scr').scrollTop=y}if(say)toast(ok?'Classement à jour':'Classement injoignable',ok?'':'Il se mettra à jour plus tard')}
 const okC=c=>/^[A-Z0-9]{6}$/.test(c);
 function teamHTML(){if(!DB)return'';const e=M.eq;if(!e)return`<div class="card"><div class="set"><b>Joue contre tes amis</b><small>Un pseudo et un code d’équipe suffisent, sans compte. Chacun voit les scores du jour de l’équipe.</small></div><div class="two" style="margin-top:12px"><button class="big lite" data-a="tnew">Créer une équipe</button><button class="big lite" data-a="tjoin">J’ai un code</button></div></div>`;
   const wk=V.wk,s=e.s||{},R={};for(const d in s){if(!wk&&+d!==today())continue;for(const p in s[d]){const x=s[d][p],o=R[p]=R[p]||{n:'',p:0,k:0};o.n=x.n;o.p+=x.p;o.k++}}
@@ -68,7 +68,7 @@ function teamHTML(){if(!DB)return'';const e=M.eq;if(!e)return`<div class="card">
   return`<div class="card"><div class="hd" style="margin-bottom:10px"><h3>${esc(e.n)}</h3><button class="ic lite" data-a="tset" aria-label="Mon équipe"><svg viewBox="0 0 24 24"><path d="${P.gear}"/></svg></button></div>
   <div class="seg"><button data-a="twk" data-v="0" aria-pressed="${!wk}">Aujourd’hui</button><button data-a="twk" data-v="1" aria-pressed="${!!wk}">7 derniers jours</button></div>
   ${L.length?`<div class="res" style="margin-top:6px">${L.map(([p,o],i)=>`<div class="li"><b class="n" style="text-align:left;font-size:20px">${['🥇','🥈','🥉'][pos(i)-1]||pos(i)}</b><span style="${p===M.tel?'color:var(--c)':''}">${esc(o.n)}${p===M.tel?' (toi)':''}${wk?`<small>${o.k} jour${o.k>1?'s':''} joué${o.k>1?'s':''}</small>`:''}</span><b style="font-size:20px">${hid?'?':fnum(o.p)}</b></div>`).join('')}</div>${hid?'<p class="note">Joue d’abord : les scores s’affichent après.</p>':''}`:`<p class="note" style="margin-top:10px">Personne n’a encore joué${wk?'':' aujourd’hui'}.</p>`}
-  <div class="two" style="margin-top:10px"><button class="big lite" data-a="tinv">Inviter</button><button class="big lite" data-a="tsync">Actualiser</button></div>${V.off?'<p class="note" style="margin-top:8px">Pas de réseau : ton score partira dès que possible.</p>':''}</div>`}
+  <div class="two" style="margin-top:10px"><button class="big lite" data-a="tinv">Inviter</button><button class="big lite" data-a="tsync">Actualiser</button></div>${V.off?'<p class="note" style="margin-top:8px">Classement injoignable pour l’instant : ton score partira dès que possible.</p>':''}</div>`}
 const tform=(t,new_)=>sheet(t,`<div class="set">${new_?'<input class="in" id="tn" maxlength="20" placeholder="Nom de l’équipe" aria-label="Nom de l’équipe" autocomplete="off">':'<input class="in" id="tc" maxlength="8" placeholder="Code à 6 caractères" aria-label="Code de l’équipe" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">'}<input class="in" id="tp" maxlength="14" placeholder="Ton pseudo" aria-label="Ton pseudo" autocomplete="off" value="${esc(M.ps||'')}"><button class="big" data-a="tok" data-n="${new_?1:''}">${new_?'Créer':'Rejoindre'}</button><small>Ton pseudo et tes scores sont visibles par toute personne qui a le code.</small></div>`);
 const invT=()=>`Rejoins mon équipe « ${M.eq.n} » sur Planète huit !\nCode : ${M.eq.c}\nDans l’appli : Jeu du jour, puis « J’ai un code ».\n${SITE}`;
 Object.assign(ACT,{
@@ -79,8 +79,8 @@ jgrid(){M.game=M.jg;go({s:'end',p:0,perf:false})},jfus(){setDeck(UN.find(u=>u.id
 tnew(){tform('Créer une équipe',1);$('#tn').focus()},tjoin(){tform('Rejoindre une équipe');$('#tc').focus()},
 async tok(d){const p=$('#tp').value.trim(),b=$('.sheet [data-a=tok]');if(!p)return toast('Choisis un pseudo');let c,n;M.tel=M.tel||alea(12,'abcdefghijklmnopqrstuvwxyz0123456789');
   if(d.n){n=$('#tn').value.trim();if(!n)return toast('Donne un nom à l’équipe');c=alea(6,RC)}else{c=$('#tc').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!okC(c))return toast('Le code a 6 caractères')}
-  b.disabled=true;try{if(d.n)await api(`t/${c}/nom.json`,{method:'PUT',body:JSON.stringify(n)});else{n=await api(`t/${c}/nom.json`);if(!n){b.disabled=false;return toast('Aucune équipe avec ce code')}}}
-  catch{b.disabled=false;return toast('Pas de réseau','Réessaie avec une connexion')}
+  b.disabled=true;try{if(d.n)await api('equipe_creer',{c,n});else{n=await api('equipe_nom',{c});if(!n){b.disabled=false;return toast('Aucune équipe avec ce code')}}}
+  catch{b.disabled=false;return toast('Classement injoignable','Vérifie ta connexion et réessaie')}
   M.ps=p;M.eq={c,n:String(n).slice(0,20),p,ok:{},s:{},t:0,d:0};save();$('.sheet')?.remove();draw();if(d.n)ACT.tset();sync()},
 tset(){const e=M.eq;sheet(esc(e.n),`<div class="set"><p>Code de l’équipe</p><p class="tcode">${e.c}</p><button class="big" data-a="tinv">Inviter des amis</button><b>Mon pseudo</b><div class="row"><input class="in" id="tp" maxlength="14" value="${esc(e.p)}" aria-label="Mon pseudo" autocomplete="off"><button class="big lite" style="flex:none" data-a="tps">Changer</button></div><button class="more" data-a="tout">Quitter l’équipe</button></div>`)},
 tps(){const p=$('#tp').value.trim();if(!p)return;M.ps=M.eq.p=p;save();toast('Pseudo changé','Pour tes prochains scores')},

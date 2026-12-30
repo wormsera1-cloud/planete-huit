@@ -17,7 +17,7 @@ def cons(t,c,pred,d,mini=6,maxf=.9):
 sel=json.load(open(RAW+'f_sel2.json'))
 FRK='psg om ol mon ase bor nan lil ren nic len tfc mtp str aux soc met'.split()
 member=collections.defaultdict(set)
-for k in json.load(open(RAW+'sq_qid.json')):
+for k in list(json.load(open(RAW+'sq_qid.json')))+list(json.load(open(RAW+'sq2_qid.json'))):
     for r in loadr(f'sq_{k}.json'): member[r['p']].add(k)
 # infobox de l'ancien générateur : clubs et sélections des joueurs célèbres (bouche les trous Wikidata)
 MAP={'bor':'bor','val':'val','new':'new','lil':'lil','nan':'nan'}
@@ -28,6 +28,14 @@ for q,x in oldf.items():
     member[q]|=x['cl']
 occ={r['p'] for r in loadr('f_occ_*.json')}
 NATN={}
+QK={}
+for f in ('sq_qid.json','sq2_qid.json'):
+    for k,v in json.load(open(RAW+f)).items(): QK[v]=k
+for f in glob.glob('/tmp/w/src/fus/cache_sp/p54_*.json'):
+    k=f.split('p54_')[1][:-5]
+    for r in json.load(open(f))['results']['bindings']: member[r['p']['value'].rsplit('/',1)[-1]].add(k)
+for r in loadr('f_p54_*.json'):
+    if r['c'] in QK: member[r['p']].add(QK[r['c']])
 C2=json.load(open('/tmp/w/src/countries.json'))
 for c in C2: NATN[c['name']['common']]=c['cca2']
 NATN.update({'England':'ENG','Scotland':'SCT','Wales':'WLS','Northern Ireland':'NIR','Republic of Ireland':'IE','Ireland':'IE','West Germany':'DE','Germany':'DE','Soviet Union':'SU','Czechoslovakia':'CS','Yugoslavia':'YU','Ivory Coast':'CI','DR Congo':'CD','Democratic Republic of the Congo':'CD','Congo':'CG','Czech Republic':'CZ','Czechia':'CZ','United States':'US',"United States men's":'US','Cape Verde':'CV','South Korea':'KR','Turkey':'TR','Serbia and Montenegro':'CS2','FR Yugoslavia':'YU'})
@@ -63,11 +71,14 @@ for r in loadr('lab_*.json'):
 AL={'Zinedine Zidane':['Zizou'],'Cristiano Ronaldo':['CR7','Cristiano'],'Lionel Messi':['Leo Messi'],'Zlatan Ibrahimović':['Zlatan','Ibra'],'Antoine Griezmann':['Grizou'],'Karim Benzema':['KB9'],'Thierry Henry':['Titi Henry'],'Kylian Mbappé':['KMbappé','Mbape'],'Ronaldo':['Ronaldo Nazario','R9'],'Robert Lewandowski':['Lewy'],'Jean-Pierre Papin':['JPP'],'Diego Maradona':['Diego'],'Ousmane Dembélé':['Dembouz'],'N’Golo Kanté':['Ngolo'],'Pelé':['Roi Pelé'],'Kevin De Bruyne':['KDB'],'Didier Drogba':['Drogbut'],'Franck Ribéry':['Kaiser Franck'],'Marc-André ter Stegen':['Ter Stegen'],'Éric Cantona':['The King','Canto'],'Paul Pogba':['La Pioche'],'Pierre-Emerick Aubameyang':['Auba'],'Gianluigi Buffon':['Gigi Buffon'],'Lilian Thuram':['Tutu'],'Fabien Barthez':['Fabulous Fab']}
 drop_names={'Julio Iglesias','Ahmed Ben Bella','Albert Camus'}
 nf=0;skip=collections.Counter()
+# budget : joueurs peu connus limités aux clubs français ; nés avant 1968 gardés seulement s'ils sont connus
+FRALL=set(FRK)|set('rei bre lor cae hac bas gui ang tro acn'.split());FRINT={r['p'] for r in loadr('f_frint.json')}
+POSF={k for k,v in PL.items() if v in('midfielder','forward','defender','wing half','full-back','centre-back','attacking midfielder','defensive midfielder','winger','centre-forward','central midfielder','attacker','inside forward','left winger','right winger','sweeper','stopper','wide midfielder','right-back','left back','wing-back','second striker','libero','centre back')}
 for q,sl in sel.items():
     a=att.get(q)
     if not a: skip['sans fiche']+=1;continue
     if 'Q6581072' in a['sex']: skip['femme']+=1;continue
-    if q not in occ and q not in oldf: skip['pas footballeur']+=1;continue
+    if q not in occ and q not in oldf and not(a['pos']&POSF) and not(P54[q]&set(NT)): skip['pas footballeur']+=1;continue
     lab={k:next(iter(sorted(a[k]))) if a[k] else '' for k in ('fr','mul','en')}
     o=oldf.get(q)
     n=o['n'] if o else (lab['fr'] or lab['mul'] or lab['en'])
@@ -91,12 +102,16 @@ for q,sl in sel.items():
             w=set(norm(v).split())
             if len(al)>=4: break
             if latin(v) and 2<len(v)<=len(n)+4 and not w<=set(norm(n).split()) and not set(norm(n).split())<=w and norm(v) not in map(norm,al) and not v.isupper(): al.append(v)
+    al=[a for a in al if not(set(norm(n).split())<=set(norm(a).split()))]
+    if not(q in FRINT or q in oldf or sl>=30 or (member[q]&FRALL and sl>=(12 if 0<y<1968 else 8)) or (not 0<y<1968 and sl>=26)): skip['peu connu']+=1;continue
     add('footballeur',n,sl,al[:4],q=q,y=y,cl=member[q],zs=zs,z=z,fr=fr,gk=bool({'goalkeeper'}&pos) or bool(o and o['gk']));nf+=1
 print('footballeurs',nf,dict(skip))
+exec(open('/tmp/w/build/dico_sp_trous.py').read())
 F='footballeur'
 CQ=[('psg','au Paris Saint-Germain',1),('om','à l’Olympique de Marseille',1),('ol','à l’Olympique lyonnais',1),('mon','à l’AS Monaco',2),('ase','à l’AS Saint-Étienne',2),('bor','aux Girondins de Bordeaux',2),('nan','au FC Nantes',2),('lil','au LOSC Lille',2),('len','au RC Lens',2),('ren','au Stade rennais',3),('nic','à l’OGC Nice',3),('tfc','au Toulouse FC',3),('mtp','au Montpellier HSC',3),('str','au RC Strasbourg',3),('aux','à l’AJ Auxerre',3),('soc','au FC Sochaux',3),('met','au FC Metz',3),
 ('real','au Real Madrid',1),('barca','au FC Barcelone',1),('atm','à l’Atlético de Madrid',2),('val','au Valence CF',3),('sev','au FC Séville',3),('juv','à la Juventus de Turin',1),('mil','à l’AC Milan',2),('int','à l’Inter Milan',2),('rom','à l’AS Rome',3),('nap','à Naples',3),('laz','à la Lazio Rome',3),('bay','au Bayern Munich',2),('dor','au Borussia Dortmund',2),
-('mu','à Manchester United',1),('mc','à Manchester City',2),('liv','à Liverpool',1),('che','à Chelsea',1),('ars','à Arsenal',1),('tot','à Tottenham',2),('new','à Newcastle',3),('avl','à Aston Villa',3),('eve','à Everton',3),('wha','à West Ham',3),('nfo','à Nottingham Forest',3),('aja','à l’Ajax Amsterdam',2),('por','au FC Porto',3),('ben','au Benfica Lisbonne',3)]
+('mu','à Manchester United',1),('mc','à Manchester City',2),('liv','à Liverpool',1),('che','à Chelsea',1),('ars','à Arsenal',1),('tot','à Tottenham',2),('new','à Newcastle',3),('avl','à Aston Villa',3),('eve','à Everton',3),('wha','à West Ham',3),('nfo','à Nottingham Forest',3),('aja','à l’Ajax Amsterdam',2),('por','au FC Porto',3),('ben','au Benfica Lisbonne',3),
+('rei','au Stade de Reims',3),('bre','au Stade brestois',3),('lor','au FC Lorient',3),('cae','au SM Caen',3),('hac','au Havre AC',3),('bas','au SC Bastia',3),('gui','à l’En Avant Guingamp',3),('ang','à Angers SCO',3),('tro','à l’ESTAC Troyes',3),('acn','à l’AS Nancy-Lorraine',3)]
 for k,txt,d in CQ: cons(f'Un footballeur qui a joué {txt} (équipe première)',F,lambda x,k=k:k in x['cl'],d)
 for a_,b_,txt,d in [('real','barca','au Real Madrid et au FC Barcelone',3),('psg','om','au PSG et à l’OM',3),('ars','che','à Arsenal et à Chelsea',3),('mil','int','à l’AC Milan et à l’Inter',3),('om','ol','à l’OM et à l’OL',3)]:
     cons(f'Un footballeur qui a joué à la fois {txt}',F,lambda x,a_=a_,b_=b_:{a_,b_}<=x['cl'],d)
