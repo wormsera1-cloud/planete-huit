@@ -117,11 +117,12 @@ def info(k):
     if a2 in('IL','PS') or pl(cap) in pl(nm) or pl(nm) in pl(cap): d['q']=1
     return d
 countries=[[ISO[k]['cca2'],NAME.get(k,ISO[k]['translations']['fra']['common']),REG[ISO[k]['region']],info(k)] for k in keys]
+exec(open('/tmp/w/build/expl.py').read())
 def r4(v): return None if v is None else (int(float(f'{v:.6g}')) if abs(v)>=1000 else float(f'{v:.5g}'))
 cats=[]
 for c in CATS:
     o=c.pop('o'); n=sum(1 for v in o.values() if not(c['z'] and v<=0))
-    c={k:v for k,v in c.items() if v not in(None,0)}; c['v']=[r4(o.get(k)) for k in keys]; cats.append(c)
+    c['k'],c['x']=expl(c); c={k:v for k,v in c.items() if v not in(None,0)}; c['v']=[r4(o.get(k)) for k in keys]; cats.append(c)
     s=sorted(((v,k) for k,v in o.items()),reverse=not c.get('asc'))
     print(f"{c['id']:14} {n:4} {c['y'][:30]:30} {[k+' '+format(v,'.4g') for v,k in s[:6]]} FRA {o.get('FRA')}")
 assert len({c['id'] for c in cats})==len(cats)
@@ -142,7 +143,7 @@ def page(pwa):
 os.makedirs(OUT+'pwa',exist_ok=True);os.makedirs(OUT+'art',exist_ok=True)
 import hashlib
 h=hashlib.sha1(page(1).encode()).hexdigest()[:10]
-open(OUT+'pwa/sw.js','w').write("const C='planete8-"+h+"',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];\nself.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));\nself.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('planete8-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));\nself.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});\n")
+open(OUT+'pwa/sw.js','w').write("const C='planete8-"+h+"',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];\nself.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));\nself.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('planete8-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));\nself.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});\n")
 json.dump(dict(name='Planète huit',short_name='Planète 8',lang='fr',start_url='./',scope='./',display='standalone',orientation='portrait',background_color='#40207f',theme_color='#6d3fc4',icons=[dict(src='icon-180.png',sizes='180x180',type='image/png'),dict(src='icon-512.png',sizes='512x512',type='image/png')]),open(OUT+'pwa/manifest.webmanifest','w'),ensure_ascii=False)
 open(OUT+'pwa/index.html','w').write(page(1));open(OUT+'art/index.html','w').write(page(0))
 print(os.path.getsize(OUT+'art/index.html')//1024,'Ko')
