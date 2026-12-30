@@ -176,6 +176,11 @@ const optsHTML=()=>{const q=V.s==='jeux',m=M.opt.more;return`${q?`<div class="se
  <div class="set"><b>Mode suspense</b>${seg('hide',['Non','Oui'],M.opt.hide)}<small>Les rangs restent cachés jusqu’à la fin.</small></div>`}`:''}`};
 const optLine=()=>[V.s==='jeux'?['4 choix','À écrire'][M.opt.qtype]:STY[M.opt.style],V.s==='jeux'?['10 questions','20 questions','sans faute'][M.opt.qlen]:'',M.opt.mode?M.names.length+' joueurs':'tous ensemble',M.opt.lvl?'':D.w.p+(D.w.fem?' connues':' connus'),M.opt.reg?REG[M.opt.reg]:'',M.opt.hide&&V.s!=='jeux'?'suspense':''].filter(Boolean).join(' · ');
 const setBtn=()=>`<button class="setl" data-a="opts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="${P.gear}"/></svg><span>${optLine()}</span><b>Régler</b></button>`;
+/* les réglages les plus utiles, directement dans la page */
+const quick=()=>{const q=V.s==='jeux',o=M.opt,x=[o.lvl?'':D.w.p+(D.w.fem?' connues':' connus'),o.reg?REG[o.reg]:'',!q&&o.hide?'suspense':'',!q&&!o.joker?'sans joker':''].filter(Boolean).join(', ');
+  return`<div class="card quick">${q?`<div class="set"><b>Réponse</b>${seg('qtype',['4 choix','À écrire'],o.qtype)}</div><div class="set"><b>Questions</b>${seg('qlen',['10','20','Sans faute'],o.qlen)}</div>`:`<div class="set"><b>Façon de jouer</b>${seg('style',STY,o.style)}<small>${STX()[o.style]}</small></div>`}
+  <div class="set"><b>Qui joue ?</b>${seg('mode',['Tous ensemble','Chacun son tour'],o.mode)}</div>
+  <button class="qmore" data-a="opts"><span>${o.mode?esc(M.names.join(', ')):x||'Niveau, '+(D.u==='sp'?'époque':'région')+(q?'':', joker, suspense')}</span><b>${o.mode?'Joueurs et réglages':'Tous les réglages'}</b></button></div>`};
 /* choix de l'univers, puis du paquet s'il y en a plusieurs : le même partout */
 const pickU=()=>`${un().d.length>1?`<div class="chips dk">${un().d.map(id=>{const d=deckOf(id);return`<button data-a="deck" data-d="${id}" aria-pressed="${d===D}">${d.e} ${d.n}</button>`}).join('')}</div>`:''}`;
 
@@ -196,20 +201,19 @@ home(){theme(['#6d3fc4','#40207f']);const g=M.game&&!M.game.end&&!M.game.day,t=t
   ${G('fus','linear-gradient(135deg,#24439c,#0b0a2e)','🚀','La fusée','Trouve la bonne réponse la plus rare',m?m+(m>1?' défis du jour faits':' défi du jour fait')+' sur 3':'')}
   <p class="lightnote" style="text-align:center">Tout fonctionne sans connexion.</p></div>`},
 gr(){theme(un().c);const g=M.game&&!M.game.end&&!M.game.day&&deckOf(M.game.deck).u===D.u?M.game:null;
-  const R=(a,c,e,n,t,x='')=>`<button class="mode" data-a="${a}"><i style="background:${c}">${e}</i><span><b>${n}</b><small>${t}</small></span>${x}</button>`;
+  const T=(a,c,e,n,t)=>`<button class="tile" data-a="${a}"><i style="background:${c}">${e}</i><b>${n}</b><small>${t}</small></button>`;
   return`<div class="scr">${top(un().e+' '+un().n,'home',ic('help','rules','Règles'))}${pickU()}
   ${g?`<button class="big" style="flex:none" data-a="resume">Reprendre la partie (${Math.min(8,run().pos+1)}/8)</button>`:''}
-  <div class="modes">${R('rnd','#8a35c9','🎲','Au hasard','8 catégories tirées au sort')}
-  ${R('grilles','#1769d2','🗂️','Grilles à thème',PRE.length+' prêtes à jouer, et les tiennes')}
-  ${R('pick','#c22f7b','🎛️','Je compose','8 catégories à choisir parmi '+CA.length)}</div>
-  ${setBtn()}<div class="tri">${[['jeux','⚡','Quiz éclair'],['pays','📖','Fiches'],['ranks','📊','Classements']].map(([a,e,n])=>`<button class="t3" data-a="${a}"><i>${e}</i>${n}</button>`).join('')}</div>
-  <div class="two"><button class="big sec" style="font-size:16px" data-a="mycats">Mes favoris</button><button class="big sec" style="font-size:16px" data-a="hist">Historique</button></div></div>`},
+  <button class="hot" data-a="rnd"><i>🎲</i><span><b>Partie au hasard</b>8 catégories tirées au sort</span></button>
+  <div class="tiles">${T('grilles','#1769d2','🗂️','Grilles à thème',PRE.length+' prêtes à jouer')}${T('pick','#c22f7b','🎛️','Je compose',CA.length+' catégories')}${T('jeux','#d2570e','⚡','Quiz éclair','10 questions rapides')}${T('pays','#0f8a5f','📖','Fiches',CO.length+' '+D.w.p)}</div>
+  ${quick()}
+  <div class="tri">${[['ranks','📊','Classements'],['mycats','❤️','Favoris'],['hist','🕘','Historique']].map(([a,e,n])=>`<button class="t3 dim" data-a="${a}"><i>${e}</i>${n}</button>`).join('')}</div></div>`},
 grilles(){theme(un().c);const O=M.own.some(o=>(o.d||'pays')===D.id);return`<div class="scr">${top('Grilles à thème','gr')}
   ${O?`<div class="lbl">Mes grilles</div><div class="modes">${M.own.map((o,i)=>(o.d||'pays')!==D.id?'':modeRow({id:'own'+o.t,n:o.n,e:'⭐',c:OWN,k:o.k},`data-a="own" data-i="${i}"`)).join('')}</div><div class="lbl">Prêtes à jouer</div>`:''}
-  <div class="modes">${PRE.map((p,i)=>modeRow(p,`data-a="pre" data-i="${i}"`)).join('')}</div><button class="big sec" style="flex:none" data-a="code">J’ai le code d’un ami</button></div>`},
+  <div class="modes ${PRE.length<7?'few':''}" style="--n:${PRE.length}">${PRE.map((p,i)=>modeRow(p,`data-a="pre" data-i="${i}"`)).join('')}</div><button class="big sec" style="flex:none" data-a="code">J’ai le code d’un ami</button></div>`},
 setup(){theme(V.src.c);return`<div class="scr">${top(esc(V.src.n),['alea','code'].includes(V.src.id)?'gr':V.src.id==='perso'?'gr':'grilles',V.src.id==='alea'?ic('dice','reroll','Tout retirer au sort'):'')}
   <p class="lightnote">${V.src.id==='alea'?'Touche une catégorie pour la remplacer, ou le dé pour tout changer.':'Voici les 8 classements de cette grille.'}</p>
-  <div class="cats">${V.cats.map((c,i)=>`<div class="sl"><button class="cat" data-a="${V.src.id==='alea'?'swap':'tell'}" data-i="${i}" data-c="${c}"><u>${CA[c].e}</u><span>${esc(CA[c].n)}<small>${esc(CA[c].t)}</small></span></button>${ib(c)}</div>`).join('')}</div>
+  <div class="cats fill">${V.cats.map((c,i)=>`<div class="sl"><button class="cat" data-a="${V.src.id==='alea'?'swap':'tell'}" data-i="${i}" data-c="${c}"><u>${CA[c].e}</u><span>${esc(CA[c].n)}<small>${esc(CA[c].t)}</small></span></button>${ib(c)}</div>`).join('')}</div>
   ${setBtn()}</div>
   <div class="foot">${V.src.own!=null?'<button class="big sec" style="flex:0 1 130px" data-a="delown">Supprimer</button>':V.src.id==='alea'?'<button class="big sec" style="flex:0 1 130px" data-a="keep">Garder</button>':''}<button class="big" data-a="start">Jouer</button></div>`},
 pick(){theme(OWN);const q=norm(V.q||'');const l=CA.map((c,i)=>i).filter(i=>(q?norm(CA[i].n+' '+CA[i].t).includes(q):V.g==null||(V.g==='❤️'?fv(i)>0:CA[i].g===V.g)));
@@ -253,7 +257,7 @@ hist(){theme(['#a06a00','#5f3d00']);const h=M.hist;return`<div class="scr">${top
 };
 Object.assign(VIEW,{
 jeux(){theme(['#d2570e','#83300a']);return`<div class="scr">${top('Quiz éclair','gr')}${pickU()}
-  <div class="games">${Object.entries(Q).filter(([k,q])=>!q.d||q.d()).map(([k,q])=>`<button class="game" style="background:${q.c}" data-a="quiz" data-k="${k}"><i>${q.art}</i><span><b>${q.n}</b>${q.t}</span>${M.qb[qk(k)]?`<em>Record ${M.qb[qk(k)]}</em>`:''}</button>`).join('')}</div>${setBtn()}</div>`},
+  <div class="games" style="--n:${Object.values(Q).filter(q=>!q.d||q.d()).length}">${Object.entries(Q).filter(([k,q])=>!q.d||q.d()).map(([k,q])=>`<button class="game" style="background:${q.c}" data-a="quiz" data-k="${k}"><i>${q.art}</i><span><b>${q.n}</b>${q.t}</span>${M.qb[qk(k)]?`<em>Record ${M.qb[qk(k)]}</em>`:''}</button>`).join('')}</div>${quick()}</div>`},
 quiz(){const q=Q[V.k],c=V.cur;theme([q.c,q.c2]);const N=V.names.length,p=V.n%N,done=V.ans!=null,len=[10,20,0][V.len]*N;
   return`<div class="play"><div class="hud">${ic('back','jeux','Quitter')}<div class="tot"><b>${V.ok[p]}</b><small>${N>1?esc(V.names[p])+' · ':''}question ${V.n+1}${len?' sur '+len:''}</small></div><div style="width:44px"></div></div>
   <div class="board quiz"><div class="ask">${q.ask(c)}</div><p class="qn">${q.q(c)}</p>
@@ -272,7 +276,7 @@ pays(){theme(['#0f8a5f','#07543b']);const q=norm(V.q||''),l=CO.map((c,i)=>i).fil
   <div class="chips"><button data-a="grp" aria-pressed="${V.g==null}">Tous</button>${REG.slice(1).map(g=>`<button data-a="grp" data-g="${g}" aria-pressed="${V.g===g}">${g}</button>`).join('')}</div>
   <div class="cats">${l.map(i=>`<button class="cat" data-a="country" data-t="${i}"><u>${flag(i)}</u><span>${esc(CO[i][1])}<small>${esc(sub(i))}</small></span>${X(i).s?`<svg class="mini" viewBox="0 0 200 200" aria-hidden="true"><path d="${X(i).s}"/></svg>`:''}</button>`).join('')||'<p class="lightnote">Rien trouvé.</p>'}</div></div>`}
 });
-const modeRow=(p,a)=>`<button class="mode" ${a}><i style="background:${p.c[0]}">${p.e}</i><span><b>${esc(p.n)}</b><small>${esc(p.k.map(k=>CA[BY[k]]?.n).filter(Boolean).join(', '))}</small></span>${M.best[sKey(p.id,M.opt.style)]!=null?`<em>${M.best[sKey(p.id,M.opt.style)]}<br><small>record</small></em>`:''}</button>`;
+const modeRow=(p,a)=>`<button class="mode" ${a}><i style="background:${p.c[0]}">${p.e}</i><span><b>${esc(p.n)}</b>${PRE.length<7?`<small class="ems">${p.k.map(k=>CA[BY[k]]?.e).filter(Boolean).join(' ')}</small>`:''}<small>${esc(p.k.map(k=>CA[BY[k]]?.n).filter(Boolean).join(', '))}</small></span>${M.best[sKey(p.id,M.opt.style)]!=null?`<em>${M.best[sKey(p.id,M.opt.style)]}<br><small>record</small></em>`:''}</button>`;
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function draw(x={}){
   const y=$('#ps')?.scrollTop,f=document.activeElement?.id==='q'?$('#q').selectionStart:null,k=V.s;

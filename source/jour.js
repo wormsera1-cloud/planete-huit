@@ -47,6 +47,7 @@ jour(){jclean();const t=today(),j=jour(t),I=jinfo(j),h=M.jh[t],n=jstreak(),m=jin
   <p class="lightnote" style="text-align:center">${h?(n>1?n+' jours de suite. ':'')+'Demain : '+m.n+', '+m.s:'Le même pour tout le monde, un seul essai.'}</p>
   ${h&&M.jg?.end?'<button class="big sec" style="flex:none" data-a="jgrid">Revoir ma grille</button>':h&&M.jf?.a.length>=FQ?'<button class="big sec" style="flex:none" data-a="jfus">Revoir mes réponses</button>':''}
   ${teamHTML()}
+  ${(()=>{const I=jinfo(jour(jback(-1)));return`<div class="card"><div class="set"><b>Ma semaine</b><div class="wk">${[6,5,4,3,2,1,0].map(k=>{const d=jback(k),x=M.jh[d];return`<div class="${x?'on':''} ${k?'':'now'}">${jdate(d).toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3)}<b>${x?fnum(x.p):'–'}</b></div>`}).join('')}</div><small>Demain : ${I.n}, ${I.s.toLowerCase()} ${I.e}</small></div></div>`})()}
   ${past.length?`<div class="lbl">Mes jours d’avant</div><div class="card res" style="padding-block:4px">${past.slice(0,M.jall?400:5).map(d=>{const h=M.jh[d],i=jinfo(h.j.split('-').map((x,k)=>k===2&&/^\d$/.test(x)?+x:x));return`<div class="li"><i class="f">${i.e}</i><span>${i.n}<small>${jlong(+d)}, ${i.s}</small></span><b style="font-size:20px">${fnum(h.p)}</b></div>`}).join('')}</div>`:''}</div>`}
 });
 /* ---------- équipes : classement en ligne, sans compte ---------- */

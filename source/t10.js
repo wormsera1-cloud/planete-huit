@@ -1,0 +1,4 @@
+// réglages dans la page : ils changent bien la partie, aussi à plusieurs
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:393,height:780}});p.setDefaultTimeout(5000);p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file:///tmp/w/out/tst/index.html');await p.waitForTimeout(500);await p.click('[data-u=geo]');
+await p.click('[data-k=style][data-v="2"]');await p.click('[data-k=mode][data-v="1"]');await p.screenshot({path:'/tmp/w/sh/q1.png'});await p.click('[data-a=opts]');await p.fill('#nm0','Arthur');await p.click('[data-a=addp]');await p.click('.sheet .ic[data-a=shut]');console.log(await p.innerText('.qmore'));
+await p.click('[data-a=rnd]');await p.click('[data-a=start]');await p.waitForTimeout(300);console.log(await p.evaluate(()=>{const g=E('M').game;return g.style+' '+g.names.join()}));await b.close()})()

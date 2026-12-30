@@ -2,8 +2,8 @@
 """Derniers compléments (cache) : codes INSEE, voisins des États US, eaux des îles, massifs, capitales au bord de l'eau."""
 import json
 exec(open('/tmp/w/build/dico_geo_get.py').read().split("if __name__")[0])
-exec(open('/tmp/w/build/dico_geo_lib.py').read().replace('def qid','def _qid'))
-def G2(k): return G(k)
+import glob
+def G(k): return [r for f in sorted(glob.glob(R+k+'_*.json')) for r in L(f[len(R):-5])]
 fr={qid(r['i']) for r in G('pinfo')+G('cinfo') if 'FR' in r.get('cs','').split()}
 batch('insee',fr,'SELECT ?i ?c WHERE { VALUES ?i {IDS} ?i wdt:P374 ?c }',350)
 st=[qid(r['i']) for r in G('n_usstate')]

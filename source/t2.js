@@ -6,7 +6,7 @@ const run=async(tag,fn)=>{const c=await b.newContext({viewport:{width:390,height
 const D={mix:'an',mam:'an',oi:'an',foot:'sp',ten:'sp',bas:'sp',vil:'geo'};
 await Promise.all(Object.entries(D).map(([d,u],k)=>run('d'+d,async(p,S,O)=>{
  await p.click(`[data-a=gu][data-u=${u}]`);await p.click(`.dk [data-d=${d}]`);await S(0);await O('accueil');
- const st=k%3;await p.click('[data-a=opts]');await p.click(`[data-k=style][data-v="${st}"]`);await p.click('[data-k=more]');await O('reglages');await S('r');await p.click('.sheet .ic');await p.click('[data-a=grilles]');await S('g');await p.click('[data-a=pre]');await O('setup');await p.click('[data-a=start]');await p.waitForTimeout(700);await S(1);await O('jeu');
+ const st=k%3;await p.click('[data-a=opts]');await p.click(`.sheet [data-k=style][data-v="${st}"]`);await p.click('.sheet [data-k=more]');await O('reglages');await S('r');await p.click('.sheet .ic');await p.click('[data-a=grilles]');await S('g');await p.click('[data-a=pre]');await O('setup');await p.click('[data-a=start]');await p.waitForTimeout(700);await S(1);await O('jeu');
  if(st===2){for(let i=0;i<8;i++){await p.locator('[data-a=chip]:not(.used)').first().click();await p.locator('[data-a=slot]:not(.done)').first().click()}await p.click('[data-a=valid]');await p.waitForTimeout(300)}
  else for(let i=0;i<8;i++){await p.locator('button.slot').first().click();await p.waitForTimeout(i==7?2500:1800)}
  await S(2);await O('fin');await p.locator('.res [data-a=detail]').first().click();await p.waitForTimeout(300);await O('info');await p.click('.sheet .ic');await p.click('.top [data-a=gr]');
