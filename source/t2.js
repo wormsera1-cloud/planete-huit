@@ -3,7 +3,7 @@ const {chromium}=require('/opt/node22/lib/node_modules/playwright');
 const run=async(tag,fn)=>{const c=await b.newContext({viewport:{width:390,height:760}});const p=await c.newPage();p.on('pageerror',e=>console.log(tag,'ERR',e.message));p.setDefaultTimeout(6000);
  const S=n=>p.screenshot({path:`/tmp/w/sh/${tag}${n}.png`});const O=async w=>{if(await p.evaluate(()=>document.documentElement.scrollWidth>390||[...document.querySelectorAll('.scr,.play,.sheet>div')].some(e=>e.scrollWidth>e.clientWidth+1)))console.log(tag,w,'déborde')};
  try{await p.goto(U);await p.waitForTimeout(300);await fn(p,S,O)}catch(e){console.log(tag,e.message.split('\n').slice(0,4).join(' ~ '));await S('X')}await c.close()};
-const D={mix:'an',mam:'an',oi:'an',foot:'sp',ten:'sp',bas:'sp',f1:'sp',vil:'geo'};
+const D={mix:'an',mam:'an',oi:'an',foot:'sp',ten:'sp',bas:'sp',vil:'geo'};
 await Promise.all(Object.entries(D).map(([d,u],k)=>run('d'+d,async(p,S,O)=>{
  await p.click(`[data-a=gu][data-u=${u}]`);await p.click(`.dk [data-d=${d}]`);await S(0);await O('accueil');
  const st=k%3;await p.click('[data-a=opts]');await p.click(`[data-k=style][data-v="${st}"]`);await p.click('[data-k=more]');await O('reglages');await S('r');await p.click('.sheet .ic');await p.click('[data-a=grilles]');await S('g');await p.click('[data-a=pre]');await O('setup');await p.click('[data-a=start]');await p.waitForTimeout(700);await S(1);await O('jeu');

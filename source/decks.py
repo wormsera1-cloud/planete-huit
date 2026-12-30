@@ -13,7 +13,7 @@ def decks(countries):
         d['reg']=['Monde','Europe','Afrique','Asie','Amériques','Océanie'];d['rz']=['','E','F','A','M','O'];d['tab']={'mam':'Mammifères','oi':'Oiseaux','mix':'Animaux'}[d['id']]
         L.append(d)
     J=W('joueur','joueurs','Un joueur','le joueur','ce joueur','sa')
-    for id,n,e,ver,w,tab in[('foot','Football','⚽',21,J,'Joueurs'),('ten','Tennis','🎾',22,J,'Joueurs'),('bas','Basket','🏀',23,J,'Joueurs'),('f1','Formule 1','🏎️',24,W('pilote','pilotes','Un pilote','le pilote','ce pilote','sa'),'Pilotes'),('vil','Villes','🏙️',2,W('ville','villes','Une ville','la ville','cette ville','sa',1),'Villes')]:
+    for id,n,e,ver,w,tab in[('foot','Football','⚽',21,J,'Joueurs'),('ten','Tennis','🎾',22,J,'Joueurs'),('bas','Basket','🏀',23,J,'Joueurs'),('vil','Villes','🏙️',2,W('ville','villes','Une ville','la ville','cette ville','sa',1),'Villes')]:
         s=json.load(open(f'{A}{id}/deck.json')); I=sorted(s['items'],key=lambda o:-(o['v'].get('celebrite') or o['v'].get('celeb') or 0)); vil=id=='vil'
         cats=s['cats']; pre=s['pre']
         if vil:

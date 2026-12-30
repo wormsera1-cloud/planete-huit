@@ -1,7 +1,7 @@
 /* ---------- jeu du jour : un jeu différent chaque jour, le même pour tous, un seul essai, un score sur 1 000 ---------- */
 const [DB,DK_]='@@DB'.split(' '),JC=['#c8890a','#7a4a00'];
 /* g : grille [paquet, façon] ; q : quiz [paquet, jeu] ; f : fusée [univers] */
-const JL=[['g','pays',0],['q','pays','flag'],['g','mix',2],['f','geo'],['q','pays','cap'],['g','foot',0],['q','mix','fam'],['g','pays',1],['f','an'],['q','pays','shape'],['g','oi',0],['q','foot','nat'],['g','vil',2],['f','sp'],['q','pays','map'],['g','bas',0],['q','pays','duel'],['g','mam',1],['q','vil','nat'],['g','f1',2],['q','mix','duel'],['g','ten',0],['g','pays',2],['q','ten','nat']];
+const JL=[['g','pays',0],['q','pays','flag'],['g','mix',2],['f','geo'],['q','pays','cap'],['g','foot',0],['q','mix','fam'],['g','pays',1],['f','an'],['q','pays','shape'],['g','oi',0],['q','foot','nat'],['g','vil',2],['f','sp'],['q','pays','map'],['g','bas',0],['q','pays','duel'],['g','mam',1],['q','vil','nat'],['g','foot',2],['q','mix','duel'],['g','ten',0],['g','pays',2],['q','ten','nat']];
 const jn=t=>Math.floor(Date.UTC(t/10000|0,(t/100|0)%100-1,t%100)/864e5),JU=j=>j[0]==='f'?j[1]:deckOf(j[1]).u;
 /* un tour complet avant de revoir le même jeu ; jamais deux fois de suite le même univers et le même genre */
 const jtour=c=>{const r=rng(c*31+7),L=shuf(JL,r);for(let i=1;i<L.length;i++)if(JU(L[i])===JU(L[i-1])&&L[i][0]===L[i-1][0])for(let k=i+1;k<L.length;k++)if(JU(L[k])!==JU(L[i-1])||L[k][0]!==L[i-1][0]){[L[i],L[k]]=[L[k],L[i]];break}return L};
@@ -20,7 +20,7 @@ function jplay(){jclean();const t=today(),j=jour(t);if(M.jh[t])return go({s:'jou
   if(j[0]==='g'){if(M.jg){M.game=M.jg;save();return go({s:'play',spin:M.jg.style<2})}
     return start(randomCats([],rng(jseed(t)),true),{id:'jour',n:'Jeu du jour',e:'📅',c:un().c},{seed:jseed(t),style:j[2],lvl:0,reg:0,day:t})}
   if(j[0]==='q'){if(!M.jq){M.jq={day:t,k:j[2],q:jquest(j[2],rng(jseed(t))),a:[],t0:0};save()}return jnext()}
-  if(!M.jf)M.jf={day:t,jour:1,q:fjour(j[1],t),a:[]};const g=M.jf;if(g.n0===g.a.length&&g.t0){go({s:'fq',free:g});$('#fi')?.focus();return fclock()}V={s:'fus',free:g};fnext()}
+  if(!M.jf)M.jf={day:t,v:fver(j[1]),jour:1,q:fjour(j[1],t),a:[]};const g=M.jf;if(g.n0===g.a.length&&g.t0){go({s:'fq',free:g});$('#fi')?.focus();return fclock()}V={s:'fus',free:g};fnext()}
 /* fusée du jour : d'autres questions que le défi propre à la fusée */
 const fjour=(u,t)=>{const Q=FU(u).q,no=new Set(fday(u,t)),r=rng(jseed(t)+5),o=[];for(const[d,k]of[[1,2],[2,3],[3,2]])o.push(...shuf(Q.map((_,i)=>i).filter(i=>Q[i][2]===d&&!no.has(i)),r).slice(0,k));return o};
 function jquest(k,r){const all=CO.map((_,i)=>i).filter(i=>!Q[k].ok||Q[k].ok(i)),kn=all.filter(known),out=[],used=new Set();
@@ -63,7 +63,7 @@ let busyS=0;async function sync(say){const e=M.eq;if(!DB||!e||busyS)return;busyS
   catch{ok=false}busyS=0;V.off=!ok;if(V.s==='jour'&&!$('.sheet')){const y=$('.scr').scrollTop;draw();$('.scr').scrollTop=y}if(say)toast(ok?'Classement à jour':'Classement injoignable',ok?'':'Il se mettra à jour plus tard')}
 const okC=c=>/^[A-Z0-9]{6}$/.test(c);
 function teamHTML(){if(!DB)return'';const e=M.eq;if(!e)return`<div class="card"><div class="set"><b>Joue contre tes amis</b><small>Un pseudo et un code d’équipe suffisent, sans compte. Chacun voit les scores du jour de l’équipe.</small></div><div class="two" style="margin-top:12px"><button class="big lite" data-a="tnew">Créer une équipe</button><button class="big lite" data-a="tjoin">J’ai un code</button></div></div>`;
-  const wk=V.wk,s=e.s||{},R={};for(const d in s){if(!wk&&+d!==today())continue;for(const p in s[d]){const x=s[d][p],o=R[p]=R[p]||{n:'',p:0,k:0};o.n=x.n;o.p+=x.p;o.k++}}
+  const wk=V.wk,s=e.s||{},R={};for(const d in s){if(!wk&&+d!==today())continue;const J=jid(jour(+d));for(const p in s[d]){const x=s[d][p];if(x.j!==J)continue;/* autre version du jeu : pas comparable */const o=R[p]=R[p]||{n:'',p:0,k:0};o.n=x.n;o.p+=x.p;o.k++}}
   const L=Object.entries(R).sort((a,b)=>b[1].p-a[1].p),pos=i=>L.findIndex(x=>x[1].p===L[i][1].p)+1,hid=!wk&&!M.jh[today()];
   return`<div class="card"><div class="hd" style="margin-bottom:10px"><h3>${esc(e.n)}</h3><button class="ic lite" data-a="tset" aria-label="Mon équipe"><svg viewBox="0 0 24 24"><path d="${P.gear}"/></svg></button></div>
   <div class="seg"><button data-a="twk" data-v="0" aria-pressed="${!wk}">Aujourd’hui</button><button data-a="twk" data-v="1" aria-pressed="${!!wk}">7 derniers jours</button></div>

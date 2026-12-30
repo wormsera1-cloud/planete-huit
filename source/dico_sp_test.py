@@ -33,6 +33,6 @@ if '-v' in sys.argv:
     random.seed(int(sys.argv[-1]) if sys.argv[-1].isdigit() else 0)
     for q in Q: print(f"{q['t']} [{len(q['a'])}] : "+' | '.join(D[i]['n'] for i in random.sample(q['a'],min(5,len(q['a'])))))
 if '--publier' in sys.argv:
-    assert len(open(W,'rb').read())<=1300000
+    assert len(open(W,'rb').read())<=1500000
     assert all(len(q['a'])>=(5 if 'Alpine' in q['t'] else 6) for q in Q)
     shutil.copy(W,'/tmp/w/src/fus/v2/sp.json');print('publié')

@@ -103,7 +103,7 @@ for q,sl in sel.items():
             if len(al)>=4: break
             if latin(v) and 2<len(v)<=len(n)+4 and not w<=set(norm(n).split()) and not set(norm(n).split())<=w and norm(v) not in map(norm,al) and not v.isupper(): al.append(v)
     al=[a for a in al if not(set(norm(n).split())<=set(norm(a).split()))]
-    if not(q in FRINT or q in oldf or sl>=30 or (member[q]&FRALL and sl>=(12 if 0<y<1968 else 8)) or (not 0<y<1968 and sl>=26)): skip['peu connu']+=1;continue
+    if not(q in FRINT or q in oldf or sl>=30 or (member[q]&FRALL and sl>=(12 if 0<y<1968 else 8)) or (not 0<y<1968 and sl>=12) or (0<y<1968 and sl>=20)): skip['peu connu']+=1;continue
     add('footballeur',n,sl,al[:4],q=q,y=y,cl=member[q],zs=zs,z=z,fr=fr,gk=bool({'goalkeeper'}&pos) or bool(o and o['gk']));nf+=1
 print('footballeurs',nf,dict(skip))
 exec(open('/tmp/w/build/dico_sp_trous.py').read())

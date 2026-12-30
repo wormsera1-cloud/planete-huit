@@ -53,7 +53,7 @@ const KNOWN=new Set('FR ES IT DE GB IE PT BE NL CH AT SE NO DK FI IS PL CZ GR HU
 const STY=['Classique','Inversé','Tout d’un coup'],STX=()=>[D.w.un+' arrive, choisissez sa catégorie.','Une catégorie arrive, choisissez '+D.w.le+'.','Les 8 '+D.w.p+' sont visibles, rangez-'+(D.w.fem?'les':'les')+' librement puis validez.'];
 const REG0=['Monde','Europe','Afrique','Asie','Amériques','Océanie'];
 const DK=[{id:'pays',u:'geo',n:'Pays',e:'🌍',ver:DATA.ver,tab:'Pays',items:DATA.countries,cats:DATA.cats,pre:PRE0,reg:REG0,rz:['',...REG0.slice(1)],w:{s:'pays',p:'pays',un:'Un pays',le:'le pays',ce:'ce pays',sa:'sa',fem:0}},...(window.DECKS||[])];
-const UN=[{id:'geo',n:'Géographie',e:'🌍',c:['#6d3fc4','#40207f'],st:['🏔️','🏝️'],d:['pays','vil'],t:'8 pays, 8 classements, le plus petit total gagne'},{id:'an',n:'Animaux',e:'🦁',c:['#0f8a5f','#07543b'],st:['🦁','🦜'],d:['mix','mam','oi'],t:'8 animaux, 8 classements, le plus petit total gagne'},{id:'sp',n:'Sport',e:'⚽',c:['#1769d2','#0c3f8c'],st:['⚽','🎾'],d:['foot','ten','bas','f1'],t:'8 champions, 8 classements, le plus petit total gagne'}];
+const UN=[{id:'geo',n:'Géographie',e:'🌍',c:['#6d3fc4','#40207f'],st:['🏔️','🏝️'],d:['pays','vil'],t:'8 pays, 8 classements, le plus petit total gagne'},{id:'an',n:'Animaux',e:'🦁',c:['#0f8a5f','#07543b'],st:['🦁','🦜'],d:['mix','mam','oi'],t:'8 animaux, 8 classements, le plus petit total gagne'},{id:'sp',n:'Sport',e:'⚽',c:['#1769d2','#0c3f8c'],st:['⚽','🎾'],d:['foot','ten','bas'],t:'8 champions, 8 classements, le plus petit total gagne'}];
 const deckOf=id=>DK.find(d=>d.id===id)||DK[0];
 const un=()=>UN.find(u=>u.id===D.u);
 function setDeck(id){const d=deckOf(id);if(D===d)return;D=d;rank(d);CO=d.items;CA=d.cats;BY=Object.fromEntries(CA.map((c,i)=>[c.id,i]));REG=d.reg;GRP=[...new Set(CA.map(c=>c.g))];
@@ -66,7 +66,7 @@ const cap1=t=>t[0].toUpperCase()+t.slice(1);
 const KEY='planete8';
 let M={deck:'pays',jh:{},jg:null,jq:null,jf:null,eq:null,fus:{},fd:{},fb:{},fav:{},best:{},qb:{},day:{},hist:[],own:[],names:['Joueur 1','Joueur 2'],opt:{style:0,qlen:0,qtype:0,lvl:1,reg:0,mode:0,joker:true,tip:true,hide:false},game:null};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)M={...M,...s,opt:{...M.opt,...s.opt}}}catch{}
-{const d=M.deck,r=M.opt.reg;setDeck(d);M.opt.reg=r}
+{const d=M.deck==='f1'?'foot':M.deck,r=M.opt.reg;setDeck(d);M.opt.reg=r}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch{}};
 
 /* ---------- tirage ---------- */
@@ -192,7 +192,7 @@ home(){theme(['#6d3fc4','#40207f']);const g=M.game&&!M.game.end&&!M.game.day,t=t
   const G=(a,c,e,n,t,k,x='')=>`<button class="gcard" ${x} data-a="${a}" style="background:${c}"><i>${e}</i><span><b>${n}</b>${t}${k?`<em>${k}</em>`:''}</span></button>`;
   return`<div class="scr"><div class="hero">${HERO.replace('@1','🦁').replace('@2','⚽')}<h1>Planète<br>huit</h1><p>À quoi on joue ?</p></div>
   ${(()=>{const I=jinfo(jour(t)),h=M.jh[t];return`<button class="gcard jcard" data-a="jour"><i>📅</i><span><b>Jeu du jour</b>${I.n}, ${I.s.toLowerCase()}<em>${h?'Fait : '+fnum(h.p)+' sur 1 000':'À jouer aujourd’hui'}</em></span></button>`})()}
-  ${UN.map((u,i)=>G('gu',`linear-gradient(135deg,${u.c[0]},${u.c[1]})`,u.e,u.n,['Pays et villes du monde','Mammifères et oiseaux','Foot, tennis, basket, Formule 1'][i],g&&deckOf(M.game.deck).u===u.id?'Partie en cours':'',`data-u="${u.id}"`)).join('')}
+  ${UN.map((u,i)=>G('gu',`linear-gradient(135deg,${u.c[0]},${u.c[1]})`,u.e,u.n,['Pays et villes du monde','Mammifères et oiseaux','Foot, tennis et basket'][i],g&&deckOf(M.game.deck).u===u.id?'Partie en cours':'',`data-u="${u.id}"`)).join('')}
   ${G('fus','linear-gradient(135deg,#24439c,#0b0a2e)','🚀','La fusée','Trouve la bonne réponse la plus rare',m?m+(m>1?' défis du jour faits':' défi du jour fait')+' sur 3':'')}
   <p class="lightnote" style="text-align:center">Tout fonctionne sans connexion.</p></div>`},
 gr(){theme(un().c);const g=M.game&&!M.game.end&&!M.game.day&&deckOf(M.game.deck).u===D.u?M.game:null;
@@ -414,7 +414,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
   ACT[b.dataset.a](b.dataset)});
 app.addEventListener('keydown',e=>{if(e.target.id==='ty'&&e.key==='Enter')$('#sg .ansb')?.click();if(e.target.id==='fi'&&e.key==='Enter')$('#fg .ansb')?.click()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='ty')return suggest(t.value);if(t.id==='fi')return fsug(t.value);if(t.id==='q'){V.q=t.value;draw()}else if(t.dataset.n!=null){M.names[t.dataset.n]=t.value.trim()||'Joueur '+(+t.dataset.n+1);save()}});
-for(const u in M.fus)if(M.fus[u]?.day!==today())delete M.fus[u];
+/* parties de fusée commencées avec d'autres listes : leurs numéros de question ne correspondent plus */
+for(const u in M.fus)if(M.fus[u]?.day!==today()||M.fus[u].v!==fver(u))delete M.fus[u];if(M.jf&&M.jf.v!==fver(jour(M.jf.day)[1]))M.jf=null;
+/* la Formule 1 a été retirée le 31/12/2026 : une grille du jour jouée dessus ne compte pas, le nouveau jeu reste à faire */
+for(const d in M.jh)if(/^.-f1-/.test(M.jh[d].j)){delete M.jh[d];if(M.eq?.ok[d]){delete M.eq.ok[d];M.tel=alea(12,'abcdefghijklmnopqrstuvwxyz0123456789')}}if(M.jg?.deck==='f1')M.jg=null;
 delete M.dgs;jclean();if(M.jg&&M.jg.ver!==deckOf(M.jg.deck).ver)M.jg=null;if(M.game?.day)M.game=M.jg;
 if(M.game&&(!M.game.src||M.game.ver&&M.game.ver!==deckOf(M.game.deck).ver||M.game.cats.some(c=>!deckOf(M.game.deck).cats[c])||M.game.runs.some(r=>r.ct.some(t=>!deckOf(M.game.deck).items[t]))||M.game.style==null))M.game=null;
 sync();

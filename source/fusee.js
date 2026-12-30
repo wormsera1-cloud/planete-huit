@@ -1,7 +1,7 @@
 /* ---------- défi fusée : une question, on cherche la bonne réponse la plus rare ---------- */
 const FQ=7,FT=30,FMAX=FQ*1000,FC=['#24439c','#0b0a2e'];
 const FST=[[0,'Au sol','🌍'],[400,'Dans les nuages','☁️'],[1100,'Au-dessus des avions','✈️'],[1900,'Dans la stratosphère','🎈'],[2700,'Dans l’espace','✨'],[3500,'À la station spatiale','🛰️'],[4400,'Parmi les satellites','📡'],[5300,'En route vers la Lune','☄️'],[6100,'En orbite lunaire','🌘'],[6700,'Sur la Lune','🌕']];
-const fst=p=>FST.filter(s=>p>=s[0]).pop(),FU=u=>window.FUS?.[u];
+const fst=p=>FST.filter(s=>p>=s[0]).pop(),FU=u=>window.FUS?.[u],fver=u=>{const F=FU(u);return F?F.n.length+'-'+F.q.length:''};
 const fpts=(q,i)=>{const k=q[3].indexOf(i);return k<0?0:Math.round(10+90*k/(q[3].length-1))*10};
 const fnum=n=>n.toLocaleString('fr-FR');
 /* sept questions du jour, les mêmes pour tous, sans répétition avant d'avoir épuisé la liste */
@@ -22,7 +22,7 @@ function fans(i){const g=fg(),q=FU(D.u).q[g.q[g.a.length]];if(V.s!=='fq')return;
   if(g.a.length>=FQ&&!g.jour){const k=D.u;if(!(M.fb[k]>=b+p)){g.rec=M.fb[k]!=null;M.fb[k]=b+p}}save();document.activeElement?.blur();
   go({s:'fly',free:V.free,from:b});requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('.world');if(w&&p){$('.sky').classList.add('go');w.style.transform=`translateY(${(b+p)*FK}px)`}setTimeout(()=>$('.sky')?.classList.remove('go'),1700)}))}
 function fsug(v){const F=FU(D.u),g=fg(),q=F.q[g.q[g.a.length]],s=norm(v).replace(/[’'-]/g,' '),K=new Set(q[3].map(i=>F.n[i][1]).concat(F.c.indexOf(q[1])));if(s.length<2){$('#fg').innerHTML='';return}
-  const L=[];F.n.forEach((x,i)=>{if(!K.has(x[1]))return;let b=9;for(const n of[x[0],...(x[2]||[])]){const m=norm(n).replace(/[’'-]/g,' ');b=Math.min(b,m===s?0:m.startsWith(s)?1:(' '+m).includes(' '+s)?2:9)}if(b<9)L.push([b,i])});
+  const L=[];F.n.forEach((x,i)=>{if(!K.has(x[1]))return;let b=9;for(const m of x.m=x.m||[x[0],...(x[2]||[])].map(n=>norm(n).replace(/[’'-]/g,' '))){b=Math.min(b,m===s?0:m.startsWith(s)?1:(' '+m).includes(' '+s)?2:9)}if(b<9)L.push([b,i])});
   L.sort((a,b)=>a[0]-b[0]||F.n[a[1]][0].length-F.n[b[1]][0].length);$('#fg').innerHTML=L.slice(0,5).map(([,i])=>`<button class="ansb" data-a="fans" data-i="${i}">${esc(F.n[i][0])}</button>`).join('')||'<p class="fmiss">Pas dans le dictionnaire du jeu.</p>'}
 const fsq=p=>p>=800?'🟩':p>=500?'🟦':p>=250?'🟨':p?'🟧':'🟥';
 const ftext=g=>{const d=String(g.day),t=ftot(g);return`🚀 Fusée ${un().n}, le ${+d.slice(6)}/${d.slice(4,6)}\n${fnum(t)} points sur ${fnum(FMAX)}, ${fst(t)[1].toLowerCase()} ${fst(t)[2]}\n${g.a.map(a=>fsq(a.p)).join('')}\n${SITE}`};
@@ -50,7 +50,7 @@ fend(){theme(FC);const g=fg(),t=ftot(g),s=fst(t),nx=FST.find(x=>x[0]>t);return`<
 Object.assign(ACT,{
 fus(){go({s:'fus'})},
 fgo(){const t=today(),g=M.fus[D.u];if(g?.day===t){if(g.a.length>=FQ)return go({s:'fend'});if(g.t0){/* question déjà vue : le temps continue de courir */if(Date.now()-g.t0>=FT*1000&&g.a.length===g.n0){V={s:'fq'};return fans(null)}if(g.a.length===g.n0){go({s:'fq'});$('#fi').focus();return fclock()}}return fnextd()}
-  if(M.fd[fkey(D.u,t)]!=null)return toast('Déjà jouée aujourd’hui : '+fnum(M.fd[fkey(D.u,t)]),'Prochaine fusée demain');M.fus[D.u]={day:t,q:fday(D.u,t),a:[]};V={s:'fus'};fnextd()},
+  if(M.fd[fkey(D.u,t)]!=null)return toast('Déjà jouée aujourd’hui : '+fnum(M.fd[fkey(D.u,t)]),'Prochaine fusée demain');M.fus[D.u]={day:t,v:fver(D.u),q:fday(D.u,t),a:[]};V={s:'fus'};fnextd()},
 ffree(){V={s:'fus',free:{q:frnd(D.u),a:[]}};fnext()},
 fnext(){V.free?fnext():fnextd()},
 fans(d){fans(d.i!=null?+d.i:null)},
