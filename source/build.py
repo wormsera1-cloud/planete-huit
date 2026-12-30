@@ -141,6 +141,14 @@ data=J(dict(ver=int(os.environ.get('VER','1')),when='décembre 2026',countries=c
 dt='window.DECKS='+J(DK)+';'; dn='d-'+hashlib.sha1(dt.encode()).hexdigest()[:8]+'.js'
 for o in('pwa/','art/'): open(OUT+o+dn,'w').write(dt)
 exec(open(B+'fus_out.py').read())
+def mots():
+    T=[]
+    for l in open(B+'data/mots.txt'):
+        l=l.strip()
+        if l.startswith('# '): T.append(l[2:].split('|')+[''])
+        elif l: T[-1][2]=l
+    n=[p for t in T for p in t[2].split(', ')]; assert all(p.count('/')==1 for p in n) and len(set(n))==len(n)
+    print('undercover',len(n),'paires'); return json.dumps(T,ensure_ascii=False)
 ft=fusee(); fn_='f-'+hashlib.sha1(ft.encode()).hexdigest()[:8]+'.js'
 for o in('pwa/','art/'): open(OUT+o+fn_,'w').write(ft)
 PK=packs([OUT+'pwa/',OUT+'art/'])
@@ -156,7 +164,7 @@ def page(pwa):
 <style>{css}</style></head><body><div id="app"></div>
 <script src="{dn}"></script><script src="{fn_}"></script>
 <script>const DATA={data},PACKS={J(PK)};</script>
-<script>{open(B+'app.js').read().replace('//@FUSEE',open(B+'fusee.js').read()).replace('//@JOUR',open(B+'jour.js').read().replace('@@DB',os.environ.get('DB',open(B+'db.txt').read().strip())))}</script></body></html>'''
+<script>{open(B+'app.js').read().replace('//@FUSEE',open(B+'fusee.js').read()).replace('//@JOUR',open(B+'jour.js').read().replace('@@DB',os.environ.get('DB',open(B+'db.txt').read().strip()))).replace('//@UNDER',open(B+'undercover.js').read().replace('@@MOTS',mots()))}</script></body></html>'''
 os.makedirs(OUT+'pwa',exist_ok=True);os.makedirs(OUT+'art',exist_ok=True)
 import hashlib
 h=hashlib.sha1(page(1).encode()).hexdigest()[:10]

@@ -196,9 +196,10 @@ const VIEW={
 home(){theme(['#6d3fc4','#40207f']);const g=M.game&&!M.game.end&&!M.game.day,t=today(),m=UN.filter(u=>M.fd[u.id+t]!=null).length;
   const G=(a,c,e,n,t,k,x='')=>`<button class="gcard" ${x} data-a="${a}" style="background:${c}"><i>${e}</i><span><b>${n}</b>${t}${k?`<em>${k}</em>`:''}</span></button>`;
   return`<div class="scr"><div class="hero">${HERO.replace('@1','🦁').replace('@2','⚽')}<h1>Planète<br>huit</h1><p>À quoi on joue ?</p></div>
-  ${(()=>{const I=jinfo(jour(t)),h=M.jh[t];return`<button class="gcard jcard" data-a="jour"><i>📅</i><span><b>Jeu du jour</b>${I.n}, ${I.s.toLowerCase()}<em>${h?'Fait : '+fnum(h.p)+' sur 1 000':'À jouer aujourd’hui'}</em></span></button>`})()}
+  <div class="hgm">${(()=>{const I=jinfo(jour(t)),h=M.jh[t];return`<button class="gcard jcard" data-a="jour"><i>📅</i><span><b>Jeu du jour</b>${I.n}, ${I.s.toLowerCase()}<em>${h?'Fait : '+fnum(h.p)+' sur 1 000':'À jouer aujourd’hui'}</em></span></button>`})()}
   ${UN.map((u,i)=>G('gu',`linear-gradient(135deg,${u.c[0]},${u.c[1]})`,u.e,u.n,['Pays et villes du monde','Mammifères et oiseaux','Foot, tennis et basket'][i],g&&deckOf(M.game.deck).u===u.id?'Partie en cours':'',`data-u="${u.id}"`)).join('')}
   ${G('fus','linear-gradient(135deg,#24439c,#0b0a2e)','🚀','La fusée','Trouve la bonne réponse la plus rare',m?m+(m>1?' défis du jour faits':' défi du jour fait')+' sur 3':'')}
+  ${G('uc','linear-gradient(135deg,#d0384f,#4a0d2a)','🕵️','Undercover','Entre amis, trouvez l’imposteur',M.ug&&M.ug.ph!=='end'?'Partie en cours':'')}</div>
   <p class="lightnote" style="text-align:center">Tout fonctionne sans connexion.</p></div>`},
 gr(){theme(un().c);const g=M.game&&!M.game.end&&!M.game.day&&deckOf(M.game.deck).u===D.u?M.game:null;
   const T=(a,c,e,n,t)=>`<button class="tile" data-a="${a}"><i style="background:${c}">${e}</i><b>${n}</b><small>${t}</small></button>`;
@@ -412,6 +413,7 @@ rules(){sheet('Règles',`<div class="set"><p>Huit pays, animaux ou sportifs arri
 };
 //@FUSEE
 //@JOUR
+//@UNDER
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   if(b.classList.contains('sheet')&&e.target!==b)return;
   if(b.dataset.a==='shut'&&$('#os')){$('.sheet').remove();if(['gr','setup','jeux'].includes(V.s))draw();return}
