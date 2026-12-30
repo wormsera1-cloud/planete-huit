@@ -1,0 +1,2 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');(async()=>{const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:390,height:760}})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file:///tmp/w/out/tst/index.html');await p.screenshot({path:'/tmp/w/sh/h0.png'});await p.click('[data-u=geo]');await p.screenshot({path:'/tmp/w/sh/h1.png'});await p.click('[data-a=opts]');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/w/sh/h2.png'});await b.close()})()

@@ -134,11 +134,15 @@ for o in('pwa/','art/'):
     for f in glob.glob(OUT+o+'*-*.js'): os.remove(f)
 exec(open(B+'decks.py').read())
 DK=decks(countries)
+exec(open(B+'src.py').read());sources(cats,DK)
 for d in DK: print(d['id'],len(d['items']),'éléments',len(d['cats']),'catégories')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 data=J(dict(ver=int(os.environ.get('VER','1')),when='décembre 2026',countries=countries,rest=geo_['rest'],cats=cats)).replace('},{"id"','},\n{"id"')
 dt='window.DECKS='+J(DK)+';'; dn='d-'+hashlib.sha1(dt.encode()).hexdigest()[:8]+'.js'
 for o in('pwa/','art/'): open(OUT+o+dn,'w').write(dt)
+exec(open(B+'fus_out.py').read())
+ft=fusee(); fn_='f-'+hashlib.sha1(ft.encode()).hexdigest()[:8]+'.js'
+for o in('pwa/','art/'): open(OUT+o+fn_,'w').write(ft)
 PK=packs([OUT+'pwa/',OUT+'art/'])
 print(dn,len(dt)//1024,'Ko')
 font=base64.b64encode(open('/tmp/w/font/package/files/baloo-2-latin-wght-normal.woff2','rb').read()).decode()
@@ -150,13 +154,13 @@ def page(pwa):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6d3fc4">
 {'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Planète 8">' if pwa else ''}
 <style>{css}</style></head><body><div id="app"></div>
-<script src="{dn}"></script>
+<script src="{dn}"></script><script src="{fn_}"></script>
 <script>const DATA={data},PACKS={J(PK)};</script>
-<script>{open(B+'app.js').read()}</script></body></html>'''
+<script>{open(B+'app.js').read().replace('//@FUSEE',open(B+'fusee.js').read())}</script></body></html>'''
 os.makedirs(OUT+'pwa',exist_ok=True);os.makedirs(OUT+'art',exist_ok=True)
 import hashlib
 h=hashlib.sha1(page(1).encode()).hexdigest()[:10]
-open(OUT+'pwa/sw.js','w').write(open(B+'sw.js').read().replace('@@C',h).replace('@@F',json.dumps(['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png',dn])).replace('@@P',json.dumps(PK)))
+open(OUT+'pwa/sw.js','w').write(open(B+'sw.js').read().replace('@@C',h).replace('@@F',json.dumps(['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png',dn,fn_])).replace('@@P',json.dumps(PK)))
 json.dump(dict(name='Planète huit',short_name='Planète 8',lang='fr',start_url='./',scope='./',display='standalone',orientation='portrait',background_color='#40207f',theme_color='#6d3fc4',icons=[dict(src='icon-180.png',sizes='180x180',type='image/png'),dict(src='icon-512.png',sizes='512x512',type='image/png')]),open(OUT+'pwa/manifest.webmanifest','w'),ensure_ascii=False)
 open(OUT+'pwa/index.html','w').write(page(1));open(OUT+'art/index.html','w').write(page(0))
 print(os.path.getsize(OUT+'art/index.html')//1024,'Ko')

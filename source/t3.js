@@ -1,0 +1,12 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:760}});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log('C',m.text()));p.setDefaultTimeout(5000);
+const S=n=>p.screenshot({path:`/tmp/w/sh/f${n}.png`});const O=async w=>{if(await p.evaluate(()=>[...document.querySelectorAll('.scr,.play,.sheet>div,.fly')].some(e=>e.scrollWidth>e.clientWidth+1)))console.log(w,'déborde')};
+await p.goto('file:///tmp/w/out/tst/index.html');
+for(const u of['geo','an','sp']){await p.click('[data-a=fus]');await p.click(`.uni [data-u=${u}]`);await p.waitForTimeout(100);await S(u+0);await O('hub');await p.click('[data-a=fgo]');
+ for(let k=0;k<7;k++){const a=await p.evaluate(({u,k})=>{const M=E('M');const g=M.fus[u],F=FUS[u],q=F.q[g.q[k]];if(k===1)return[F.n[F.n.findIndex((x,i)=>x[1]===F.n[q[3][0]][1]&&!q[3].includes(i))]?.[0],F.n[q[3][0]][0]];return[F.n[q[3][[q[3].length-1,0,0,q[3].length>>1,q[3].length-1,2,3][k]]][0]]},{u,k});
+  if(k===2)await p.click('[data-a=fans]');else for(const n of a){if(!n)continue;await p.fill('#fi',n);if(k===0){await S(u+1);await O('q')}await p.keyboard.press('Enter');await p.waitForTimeout(60)}
+  if(k===3){await p.reload();await p.click('[data-a=fus]');await p.click('[data-a=fgo]');await p.waitForTimeout(100);console.log(u,'reprise',await p.locator('.tot small').innerText());const m=await p.evaluate(u=>E('M').fus[u].a.length,u);console.log(m);continue}
+  await p.waitForTimeout(k%3?100:900);if(k===0)await S(u+2);await p.waitForTimeout(900);await S(u+3+k);await O('fly');await p.click('[data-a=fnext]')}
+ await p.waitForTimeout(100);await S(u+'e');await O('fin');console.log(await p.evaluate(()=>E('ftext(M.fus[D.u])')));await p.locator('[data-a=flist]').first().click();await S(u+'l');await p.click('.sheet .ic');await p.click('.top [data-a=fus]');await S(u+'h');await p.click('[data-a=ffree]');await p.waitForTimeout(200);await p.click('[data-a=fquit]');await p.click('.top [data-a=home]')}
+console.log(await p.evaluate(()=>{const o=[],fday=E('fday');for(const u of['geo','an','sp']){const s=new Set();let bad=0;for(let i=0;i<30;i++){const d=new Date(Date.UTC(2027,0,1+i)),t=d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate();const l=fday(u,t);if(new Set(l).size<7)bad++;l.forEach(x=>s.add(x))}o.push(u+' distinctes sur 30 j '+s.size+' '+bad)}return o.join('\n')}));
+await b.close()})()
