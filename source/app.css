@@ -185,3 +185,5 @@ a.ib{text-decoration:none;font-style:normal}
 .t3{min-height:76px;border-radius:18px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;display:grid;justify-items:center;align-content:center;gap:3px;line-height:1.1}.t3 i{font-style:normal;font-size:25px;line-height:1.1}
 /* petit rond, mais toute la case se touche (44 px) */
 .ib{background:none!important;margin-right:-8px}.ib s{text-decoration:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--c2);display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1}
+/* la ligne va jusqu'au bout, le « i » est posé dessus */
+.sl{position:relative}.sl>.ib{position:absolute;right:0;top:0;bottom:0;height:100%;margin:0;z-index:1}.sl .slot,.sl .cat{padding-right:44px}.slots .sl>.ib s{background:#e6dbfb}
