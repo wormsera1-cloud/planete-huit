@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "t": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z0-9]{6}$/)",
+        "nom": {
+          ".write": "$code.matches(/^[A-Z0-9]{6}$/) && !data.exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+        },
+        "s": {
+          "$jour": {
+            "$tel": {
+              ".write": "$code.matches(/^[A-Z0-9]{6}$/) && root.child('t/' + $code + '/nom').exists() && $jour.matches(/^20[0-9]{6}$/) && $tel.matches(/^[a-z0-9]{12}$/) && !data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren(['n', 'p', 'j', 'h'])",
+              "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
+              "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
+              "j": { ".validate": "newData.isString() && newData.val().length <= 12" },
+              "h": { ".validate": "newData.val() === now" },
+              "$autre": { ".validate": false }
+            }
+          }
+        },
+        "$autre": { ".validate": false }
+      }
+    }
+  }
+}

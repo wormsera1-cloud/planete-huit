@@ -187,3 +187,10 @@ a.ib{text-decoration:none;font-style:normal}
 .ib{background:none!important;margin-right:-8px}.ib s{text-decoration:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--c2);display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1}
 /* la ligne va jusqu'au bout, le « i » est posé dessus */
 .sl{position:relative}.sl>.ib{position:absolute;right:0;top:0;bottom:0;height:100%;margin:0;z-index:1}.sl .slot,.sl .cat{padding-right:44px}.slots .sl>.ib s{background:#e6dbfb}
+
+/* jeu du jour */
+.jcard{background:linear-gradient(135deg,#ffc53d,#f09a1a);color:#35200a;border-color:#fff6}.jcard em{background:#35200a22}
+.jc{display:grid;justify-items:center;text-align:center;gap:2px;padding:16px}.jc>small{color:var(--mut);font-size:14px}.jc>small:first-letter{text-transform:uppercase}.jc i{font-style:normal;font-size:58px;line-height:1.15}.jc b{font-size:27px;font-weight:800;line-height:1.05}.jc span{font-weight:600;color:var(--mut)}.jc p{margin-top:8px}.jc em{font-style:normal;font-weight:800;font-size:50px;line-height:1.1;color:var(--c)}.jc em small{font-size:19px;color:var(--mut)}.jc u{text-decoration:none;font-size:18px;letter-spacing:1px}
+.tcode{font-size:40px;font-weight:800;letter-spacing:7px;text-align:center;color:var(--c);line-height:1.1;user-select:all;-webkit-user-select:all}
+.hd{display:flex;align-items:center;gap:10px}.hd h3{flex:1}
+@media(max-height:800px){.gcard{min-height:90px;padding-block:10px}.gcard i{font-size:40px}.gcard b{font-size:23px}.gcard em{margin-top:4px}}

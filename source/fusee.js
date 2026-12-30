@@ -15,11 +15,11 @@ const ROCK=`<svg viewBox="0 0 80 132" class="rk8" aria-hidden="true"><path class
 const FK=.5,sky=(p,cls='')=>`<div class="sky ${cls}"><div class="world" style="transform:translateY(${p*FK}px)">${Array.from({length:70},(_,i)=>{const r=rng(i*77+5);return`<i class="star" style="left:${r()*100|0}%;bottom:${1250+r()*2900|0}px;opacity:${(.4+r()*.6).toFixed(1)};scale:${(.6+r()*1.2).toFixed(1)}"></i>`}).join('')}
   ${FST.slice(1).map(([a,n,e],i)=>`<div class="ms" style="bottom:${a*FK+150}px;${i%2?'right:20px;text-align:right':'left:20px'}"><u style="${a>=6700?'font-size:92px':''}">${e}</u><small>${n}</small></div>`).join('')}<div class="ground"></div></div><div class="rocket">${ROCK}</div></div>`;
 const fclock=()=>{clearInterval(fclock.t);if(V.s!=='fq')return;const g=fg(),end=g.t0+FT*1000,f=()=>{const b=$('#fb');if(V.s!=='fq'||!b)return clearInterval(fclock.t);const l=Math.max(0,end-Date.now());b.style.width=l/FT/10+'%';b.classList.toggle('hot',l<8000);$('#fs').textContent=Math.ceil(l/1000);if(!l){clearInterval(fclock.t);fans(null)}};fclock.t=setInterval(f,200);f()};
-function fnext(){const g=fg();if(g.a.length>=FQ)return go({s:'fend',free:V.free});g.t0=Date.now();g.miss=null;save();go({s:'fq',free:V.free});$('#fi')?.focus();fclock()}
+function fnext(){const g=fg();if(g.a.length>=FQ){if(g.jour){jdone(Math.round(ftot(g)/FQ),g.a.map(a=>fsq(a.p)).join(''));return go({s:'jour'})}return go({s:'fend',free:V.free})}g.t0=Date.now();g.miss=null;g.n0=g.a.length;save();go({s:'fq',free:V.free});$('#fi')?.focus();fclock()}
 function fans(i){const g=fg(),q=FU(D.u).q[g.q[g.a.length]];if(V.s!=='fq')return;
   if(i!=null&&!q[3].includes(i)&&g.miss==null){g.miss=i;save();const n=$('#fi');n.value='';n.focus();$('#fg').innerHTML=`<p class="fmiss">${esc(FU(D.u).n[i][0])} ne convient pas. Encore un essai !</p>`;return}
   clearInterval(fclock.t);const b=ftot(g),p=i==null?0:fpts(q,i);g.a.push({i,p});if(g.a.length>=FQ&&!V.free){M.fd[fkey(D.u,g.day)]=b+p}
-  if(g.a.length>=FQ){const k=D.u;if(!(M.fb[k]>=b+p)){g.rec=M.fb[k]!=null;M.fb[k]=b+p}}save();document.activeElement?.blur();
+  if(g.a.length>=FQ&&!g.jour){const k=D.u;if(!(M.fb[k]>=b+p)){g.rec=M.fb[k]!=null;M.fb[k]=b+p}}save();document.activeElement?.blur();
   go({s:'fly',free:V.free,from:b});requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('.world');if(w&&p){$('.sky').classList.add('go');w.style.transform=`translateY(${(b+p)*FK}px)`}setTimeout(()=>$('.sky')?.classList.remove('go'),1700)}))}
 function fsug(v){const F=FU(D.u),g=fg(),q=F.q[g.q[g.a.length]],s=norm(v).replace(/[’'-]/g,' '),K=new Set(q[3].map(i=>F.n[i][1]).concat(F.c.indexOf(q[1])));if(s.length<2){$('#fg').innerHTML='';return}
   const L=[];F.n.forEach((x,i)=>{if(!K.has(x[1]))return;let b=9;for(const n of[x[0],...(x[2]||[])]){const m=norm(n).replace(/[’'-]/g,' ');b=Math.min(b,m===s?0:m.startsWith(s)?1:(' '+m).includes(' '+s)?2:9)}if(b<9)L.push([b,i])});
@@ -42,10 +42,10 @@ fly(){theme(FC);const g=fg(),k=g.a.length-1,a=g.a[k],q=FU(D.u).q[g.q[k]],N=FU(D.
   <div class="fres"><div class="card"><div class="fl0"><span>${esc(fname(a))}<small>${a.i==null?'La fusée reste sur place':!a.p?'Ce n’était pas une bonne réponse':r===L.length-1?'La plus rare de toutes !':r===0?'La réponse la plus évidente':`Plus rare que ${r} réponse${r>1?'s':''} sur ${L.length}`}</small></span><b class="${a.p>=800?'r1':a.p>=500?'r2':a.p>=250?'r3':a.p?'r4':'r5'}">+${fnum(a.p)}</b></div>
   <p class="note">Les plus rares : <b>${L.slice(-3).reverse().map(i=>esc(N[i][0])).join(', ')}</b></p></div>
   <div class="row"><button class="big sec" style="flex:0 1 150px" data-a="flist" data-k="${k}">Les ${L.length} réponses</button><button class="big" data-a="fnext">${k+1<FQ?'Question suivante':'Arrivée'}</button></div></div></div>`},
-fend(){theme(FC);const g=fg(),t=ftot(g),s=fst(t),nx=FST.find(x=>x[0]>t);return`<div class="scr">${top(V.free?'Partie libre':'Fusée du jour','fus')}<div class="fhero big1">${sky(t,'msky')}</div>
+fend(){theme(FC);const g=fg(),t=ftot(g),s=fst(t),nx=FST.find(x=>x[0]>t);return`<div class="scr">${top(V.free?.jour?'Jeu du jour':V.free?'Partie libre':'Fusée du jour',V.free?.jour?'jour':'fus')}<div class="fhero big1">${sky(t,'msky')}</div>
   <div class="score" style="grid-template-columns:1fr"><div>${s[2]} ${s[1]}<b>${fnum(t)}</b>${nx?`Encore ${fnum(nx[0]-t)} points et c’était «\u00a0${nx[1].toLowerCase()}\u00a0»`:'Mission accomplie !'}</div></div>${g.rec?'<p class="verdict">Nouveau record !</p>':''}
   <div class="card res" style="padding-block:4px">${g.a.map((a,k)=>`<button data-a="flist" data-k="${k}"><span>${esc(fname(a))}<small>${esc(FU(D.u).q[g.q[k]][0])}</small></span><b class="rk ${a.p>=800?'r1':a.p>=500?'r2':a.p>=250?'r3':a.p?'r4':'r5'}">${fnum(a.p)}</b></button>`).join('')}</div><p class="lightnote">Touche une ligne pour voir toutes les bonnes réponses.</p></div>
-  <div class="foot">${V.free?'<button class="big sec" data-a="fus">Accueil fusée</button><button class="big" data-a="ffree">Rejouer</button>':'<button class="big sec" data-a="ffree">Partie libre</button><button class="big" data-a="fsend">Partager</button>'}</div>`}
+  <div class="foot">${V.free?.jour?'<button class="big" data-a="jour">Retour au jeu du jour</button>':V.free?'<button class="big sec" data-a="fus">Accueil fusée</button><button class="big" data-a="ffree">Rejouer</button>':'<button class="big sec" data-a="ffree">Partie libre</button><button class="big" data-a="fsend">Partager</button>'}</div>`}
 });
 Object.assign(ACT,{
 fus(){go({s:'fus'})},
@@ -54,7 +54,7 @@ fgo(){const t=today(),g=M.fus[D.u];if(g?.day===t){if(g.a.length>=FQ)return go({s
 ffree(){V={s:'fus',free:{q:frnd(D.u),a:[]}};fnext()},
 fnext(){V.free?fnext():fnextd()},
 fans(d){fans(d.i!=null?+d.i:null)},
-fquit(){clearInterval(fclock.t);if(V.free)return go({s:'fus'});go({s:'fus'});toast('Le chrono continue','Cette question reste en cours')},
+fquit(){clearInterval(fclock.t);if(V.free&&!V.free.jour)return go({s:'fus'});go({s:V.free?'jour':'fus'});toast('Le chrono continue','Cette question reste en cours')},
 flist(d){const g=fg(),q=FU(D.u).q[g.q[d.k]],a=g.a[d.k];sheet(esc(q[0]),`<p class="note">De la plus rare à la plus évidente.</p><div class="res">${q[3].slice().reverse().map(i=>`<div class="li" style="min-height:44px;${a.i===i?'color:#0b7a45':''}"><span>${esc(FU(D.u).n[i][0])}${a.i===i?'<small class="ok">Ta réponse</small>':''}</span><b>${fnum(fpts(q,i))}</b></div>`).join('')}</div>`)},
 fsend(){send(ftext(M.fus[D.u]))}
 });
