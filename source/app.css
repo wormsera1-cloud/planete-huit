@@ -235,7 +235,8 @@ a.ib{text-decoration:none;font-style:normal}
 
 /* Challenge */
 .scode{text-align:center;font-size:28px;font-weight:800;letter-spacing:10px;min-height:60px;text-transform:uppercase}.scode::placeholder{opacity:.35}
-.scd{display:flex;align-items:center;gap:12px}.scd div{flex:1}.scd small{display:block;color:var(--mut);font-size:14px}.scd div b{font-size:42px;font-weight:800;letter-spacing:7px;line-height:1.05;color:var(--c2)}.scd .big{flex:none;padding:8px 20px}
+.scd{display:grid;gap:12px}.sct{display:flex;align-items:center;gap:12px}.sct>div{flex:1}.scd small{color:var(--mut);font-size:14px}.sct small{display:block}.sct b{font-size:42px;font-weight:800;letter-spacing:7px;line-height:1.05;color:var(--c2)}.sct .big{flex:none;padding:8px 20px}
+.sst{background:#00000038;color:#fff;font-weight:700;font-size:14.500px;text-align:center;border-radius:14px;padding:6px 10px;flex:none}
 .spl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.spl div{display:flex;align-items:center;gap:8px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;min-width:0}.spl span{min-width:0}.spl small{display:block;font-weight:500}.spl .off{opacity:.45}
 .tile[aria-pressed=true]{background:var(--gold)}.tile[aria-pressed=true] small{color:#5b3c0a}.tile i svg{width:28px;height:28px}
 .sn{font-size:150px!important;min-height:150px;color:var(--gold)}.sn.pop{animation:pop .4s}

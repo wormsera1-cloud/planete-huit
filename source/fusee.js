@@ -29,7 +29,7 @@ const ftext=g=>{const d=String(g.day),t=ftot(g);return`🚀 Fusée ${un().n}, le
 const fname=a=>a.i==null?'Pas de réponse':FU(D.u).n[a.i][0];
 const uniBar=()=>`<div class="uni">${UN.map(u=>`<button data-a="uni" data-u="${u.id}" aria-pressed="${u.id===D.u}"><i>${u.e}</i>${u.n}</button>`).join('')}</div>`;
 Object.assign(VIEW,{
-fus(){theme(FC);const t=today(),g=M.fus[D.u],s=M.fd[fkey(D.u,t)],n=fstreak();return`<div class="scr">${top('La fusée')}${uniBar()}
+fus(){theme(FC);if(SM)return`<div class="scr">${top('La fusée','home')}${uniBar()}<div class="fhero">${sky(0,'msky')}</div><div class="card"><div class="set"><b>La réponse la plus rare gagne</b><p>${FQ} questions, ${FT} secondes chacune, les mêmes pour tout le monde. Plus ta réponse est rare, plus la fusée monte.</p><small>Deux essais par question.</small></div></div></div><div class="foot"><button class="big" data-a="sfl">Lancer pour tous</button></div>`;const t=today(),g=M.fus[D.u],s=M.fd[fkey(D.u,t)],n=fstreak();return`<div class="scr">${top('La fusée')}${uniBar()}
   <div class="fhero">${sky(s||(g?ftot(g):0),'msky')}</div>
   <div class="card"><div class="set"><b>La réponse la plus rare gagne</b><p>${FQ} questions, ${FT} secondes chacune. Donne une bonne réponse que peu de gens trouveraient : plus elle est rare, plus la fusée monte.</p><small>Deux essais par question. La réponse la plus évidente vaut 100 points, la plus rare 1 000. La Lune est à ${fnum(6700)}.</small></div></div>
   <button class="big" style="flex:none" data-a="fgo">${s!=null?'Revoir ma fusée du jour, '+fnum(s):g?'Continuer le défi du jour':'Défi du jour'}</button>
