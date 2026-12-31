@@ -1,0 +1,6 @@
+// faux Supabase : appelle les vraies fonctions SQL dans un Postgres local, en tant que "anon"
+const http=require('http'),{execFile}=require('child_process');const TY={salon_lancer:{m:'int',p:'jsonb'},salon_score:{m:'int',k:'int',s:'int',f:'boolean',d:'jsonb'}},T0={d:'int',p:'int'};
+http.createServer((q,r)=>{const H={'access-control-allow-origin':'*','access-control-allow-methods':'*','access-control-allow-headers':'*','content-type':'application/json'};if(q.method==='OPTIONS'){r.writeHead(204,H);return r.end()}
+let b='';q.on('data',d=>b+=d).on('end',()=>{const f=q.url.split('/rpc/')[1];if(q.headers.apikey!=='cle-test'||!/^\w+$/.test(f||'')){r.writeHead(401,H);return r.end('{"code":"401"}')}
+const T=f.startsWith('salon')?TY[f]||{}:T0,a=JSON.parse(b),s=Object.entries(a).map(([k,v])=>v===null?`${k}=>null`:`${k}=>'${(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")}'::${T[k]||'text'}`).join(',');
+execFile('psql',['-h','127.0.0.1','-p','5499','-U','postgres','-At','-v','VERBOSITY=verbose','-c','set role anon','-c',`select coalesce(to_jsonb(public.${f}(${s})),'null')`],(e,o,er)=>{const m=er.match(/ERROR:\s+(\w{5})/);if(m){r.writeHead(m[1]==='23505'?409:400,H);return r.end(JSON.stringify({code:m[1]}))}r.writeHead(200,H);r.end(o.replace(/^SET\n/,''))})})}).listen(9125)

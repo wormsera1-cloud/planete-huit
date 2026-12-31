@@ -15,7 +15,7 @@ const jstreak=()=>{const d=new Date();let n=0;if(!M.jh[dnum(d)])d.setDate(d.getD
 const jdate=t=>new Date(t/10000|0,(t/100|0)%100-1,t%100),jlong=t=>jdate(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const jclean=()=>{const t=today();for(const k of['jg','jq','jf'])if(M[k]&&M[k].day!==t)M[k]=null};
 const jrun=()=>M.jg||M.jq||M.jf;
-function jplay(){jclean();const t=today(),j=jour(t);if(M.jh[t])return go({s:'jour'});
+function jplay(){SL=false;jclean();const t=today(),j=jour(t);if(M.jh[t])return go({s:'jour'});
   if(j[0]==='f')setDeck(UN.find(u=>u.id===j[1]).d[0]);else setDeck(j[1]);
   if(j[0]==='g'){if(M.jg){M.game=M.jg;save();return go({s:'play',spin:M.jg.style<2})}
     return start(randomCats([],rng(jseed(t)),true),{id:'jour',n:'Jeu du jour',e:'📅',c:un().c},{seed:jseed(t),style:j[2],lvl:0,reg:0,day:t})}
@@ -29,14 +29,16 @@ function jquest(k,r){const all=CO.map((_,i)=>i).filter(i=>!Q[k].ok||Q[k].ok(i)),
   for(const t of shuf(kn,r).slice(0,6).concat(shuf(all,r))){if(out.length>9)break;if(used.has(t))continue;used.add(t);const near=shuf(all.filter(i=>i!==t&&sim(i)===sim(t)),r).slice(0,D.u==='geo'?9:2),far=shuf(all.filter(i=>i!==t&&!near.includes(i)),r),o=[t];
     for(const i of near.concat(far)){if(o.length>3)break;if(!df||o.every(j=>df(j)!==df(i)))o.push(i)}out.push({t,o:shuf(o,r)})}return out}
 const JT=12,jqt=g=>g.a.reduce((s,a)=>s+a.p,0);
-function jnext(){const g=M.jq;if(g.a.length>=g.q.length){const s=jqt(g);if(!M.jh[g.day])jdone(s,g.a.map(a=>a.p>85?'🟩':a.p?'🟨':'🟥').join(''));return go({s:'jour'})}
+/* le quiz en cours : celui du jour, ou celui du salon */
+let SL=false;const JQ=()=>SL?M.sg:M.jq;
+function jnext(){const g=JQ();if(g.a.length>=g.q.length){const s=jqt(g);if(g.sal)return sdone(s);if(!M.jh[g.day])jdone(s,g.a.map(a=>a.p>85?'🟩':a.p?'🟨':'🟥').join(''));return go({s:'jour'})}
   /* rouvrir l'appli ne rend pas de temps : le chrono de la question en cours continue */
   if(g.n0!==g.a.length){g.n0=g.a.length;g.t0=Date.now();save()}go({s:'jq'});jclock()}
-function jclock(){clearInterval(jclock.t);const g=M.jq,f=()=>{const b=$('#fb');if(V.s!=='jq'||V.ans!=null||!b)return clearInterval(jclock.t);b.style.width=Math.max(0,100-(Date.now()-g.t0)/JT/10)+'%'};jclock.t=setInterval(f,100);f()}
+function jclock(){clearInterval(jclock.t);const g=JQ(),f=()=>{const b=$('#fb');if(V.s!=='jq'||V.ans!=null||!b)return clearInterval(jclock.t);b.style.width=Math.max(0,100-(Date.now()-g.t0)/JT/10)+'%'};jclock.t=setInterval(f,100);f()}
 const uni8=u=>UN.find(x=>x.id===u);
 Object.assign(VIEW,{
-jq(){const g=M.jq,q=Q[g.k],c=g.q[V.ans!=null?g.a.length-1:g.a.length],done=V.ans!=null;theme([q.c,q.c2]);
-  return`<div class="play"><div class="hud">${ic('close','jour','Quitter')}<div class="tot"><b>${jqt(g)}</b><small>question ${g.a.length+(done?0:1)} sur ${g.q.length}</small></div><div style="width:44px"></div></div><div class="fbar"><i id="fb" style="${done?'width:0':''}"></i></div>
+jq(){const g=JQ(),q=Q[g.k],c=g.q[V.ans!=null?g.a.length-1:g.a.length],done=V.ans!=null;theme([q.c,q.c2]);
+  return`<div class="play"><div class="hud">${ic('close',g.sal?'squit':'jour','Quitter')}<div class="tot"><b>${jqt(g)}</b><small>question ${g.a.length+(done?0:1)} sur ${g.q.length}</small></div><div style="width:44px"></div></div><div class="fbar"><i id="fb" style="${done?'width:0':''}"></i></div>
   <div class="board quiz"><div class="ask">${q.ask(c)}</div><p class="qn">${q.q(c)}</p>
   ${g.k==='duel'?`<div class="duel">${c.o.map(t=>`<button data-a="jans" data-t="${t}" class="${done?(t===c.t?'good':V.ans===t?'bad':''):''}"><i class="f">${flag(t)}</i><b>${esc(CO[t][1])}</b>${done?`<span>${CA[c.cat].r[t]}e<br>${esc(fmt(CA[c.cat],CA[c.cat].v[t]))}</span>`:''}</button>`).join('')}</div>`
   :`<div class="cats">${c.o.map(t=>`<button class="ansb ${done?(t===c.t?'good':V.ans===t?'bad':''):''}" data-a="jans" data-t="${t}">${esc(q.lab(t))}</button>`).join('')}</div>`}
@@ -74,7 +76,7 @@ const tform=(t,new_)=>sheet(t,`<div class="set">${new_?'<input class="in" id="tn
 const invT=()=>`Rejoins mon équipe « ${M.eq.n} » sur Planète huit !\nCode : ${M.eq.c}\nDans l’appli : Jeu du jour, puis « J’ai un code ».\n${SITE}`;
 Object.assign(ACT,{
 jour(){clearInterval(jclock.t);go({s:'jour'});if(M.eq&&Date.now()-(M.eq.t||0)>3e4||M.eq&&M.jh[today()]&&!M.eq.ok[today()])sync()},jplay(){jplay()},jnext(){jnext()},
-jans(d){const g=M.jq;if(V.ans!=null)return;const c=g.q[g.a.length],t=+d.t,ok=t===c.t,s=(Date.now()-g.t0)/1000;g.a.push({t,p:ok?Math.round(60+40*Math.max(0,1-Math.max(0,s-1)/(JT-1))):0});save();V.ans=t;clearInterval(jclock.t);draw();toast(ok?'Bravo ! +'+g.a.at(-1).p:'Raté',ok?'':'Réponse : '+Q[g.k].lab(c.t));if(ok&&g.k!=='duel'){const n=g.a.length;setTimeout(()=>{if(V.s==='jq'&&V.ans!=null&&g.a.length===n&&!$('.sheet'))jnext()},1100)}},
+jans(d){const g=JQ();if(V.ans!=null)return;const c=g.q[g.a.length],t=+d.t,ok=t===c.t,s=(Date.now()-g.t0)/1000;g.a.push({t,p:ok?Math.round(60+40*Math.max(0,1-Math.max(0,s-1)/(JT-1))):0});save();V.ans=t;clearInterval(jclock.t);draw();toast(ok?'Bravo ! +'+g.a.at(-1).p:'Raté',ok?'':'Réponse : '+Q[g.k].lab(c.t));if(ok&&g.k!=='duel'){const n=g.a.length;setTimeout(()=>{if(V.s==='jq'&&V.ans!=null&&g.a.length===n&&!$('.sheet'))jnext()},1100)}},
 jsend(){const t=today(),h=M.jh[t],I=jinfo(jour(t)),d=String(t);send(`📅 Planète huit, jeu du ${+d.slice(6)}/${d.slice(4,6)}\n${I.e} ${I.n}, ${I.s}\n${fnum(h.p)} points sur 1 000${h.x?'\n'+h.x:''}\n${SITE}`)},
 jgrid(){M.game=M.jg;go({s:'end',p:0,perf:false})},jfus(){setDeck(UN.find(u=>u.id===jour(today())[1]).d[0]);go({s:'fend',free:M.jf})},
 tnew(){tform('Créer une équipe',1);$('#tn').focus()},tjoin(){tform('Rejoindre une équipe');$('#tc').focus()},

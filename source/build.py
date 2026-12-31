@@ -164,7 +164,7 @@ def page(pwa):
 <style>{css}</style></head><body><div id="app"></div>
 <script src="{dn}"></script><script src="{fn_}"></script>
 <script>const DATA={data},PACKS={J(PK)};</script>
-<script>{open(B+'app.js').read().replace('//@FUSEE',open(B+'fusee.js').read()).replace('//@JOUR',open(B+'jour.js').read().replace('@@DB',os.environ.get('DB',open(B+'db.txt').read().strip()))).replace('//@UNDER',open(B+'undercover.js').read().replace('@@MOTS',mots()))}</script></body></html>'''
+<script>{open(B+'app.js').read().replace('//@FUSEE',open(B+'fusee.js').read()).replace('//@JOUR',open(B+'jour.js').read().replace('@@DB',os.environ.get('DB',open(B+'db.txt').read().strip()))).replace('//@UNDER',open(B+'undercover.js').read().replace('@@MOTS',mots())).replace('//@CHALL',open(B+'challenge.js').read().replace('@@SVER',hashlib.sha1((data+dt+ft).encode()).hexdigest()[:8]+'-1'))}</script></body></html>'''
 os.makedirs(OUT+'pwa',exist_ok=True);os.makedirs(OUT+'art',exist_ok=True)
 import hashlib
 h=hashlib.sha1(page(1).encode()).hexdigest()[:10]

@@ -231,4 +231,12 @@ a.ib{text-decoration:none;font-style:normal}
 /* six jeux sur l'accueil */
 .hgm{display:grid;gap:10px;flex:1 0 auto;grid-auto-rows:1fr;max-height:640px}.hgm .gcard{min-height:80px;padding-block:8px;height:100%}.hgm .gcard i{font-size:40px}.hgm .gcard b{font-size:23px}.hgm .gcard em{margin-top:4px}
 .cvd{position:absolute;bottom:18px;left:0;right:0;font-weight:700;font-size:15px;visibility:hidden}.cover.up .cvd{visibility:visible}
-.hero{height:clamp(168px,23vh,206px)}.hgm{gap:9px}.hgm .gcard{min-height:76px;padding-block:6px}.hgm .gcard i{font-size:38px}.hgm+.lightnote{margin:0}
+.hero{height:clamp(150px,21vh,206px)}.hgm{gap:8px}.hgm .gcard{min-height:70px;padding-block:5px}.hgm .gcard i{font-size:38px}.hgm+.lightnote{margin:0}
+
+/* Challenge */
+.scode{text-align:center;font-size:28px;font-weight:800;letter-spacing:10px;min-height:60px;text-transform:uppercase}.scode::placeholder{opacity:.35}
+.scd{display:flex;align-items:center;gap:12px}.scd div{flex:1}.scd small{display:block;color:var(--mut);font-size:14px}.scd div b{font-size:42px;font-weight:800;letter-spacing:7px;line-height:1.05;color:var(--c2)}.scd .big{flex:none;padding:8px 20px}
+.spl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.spl div{display:flex;align-items:center;gap:8px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;min-width:0}.spl span{min-width:0}.spl small{display:block;font-weight:500}.spl .off{opacity:.45}
+.tile[aria-pressed=true]{background:var(--gold)}.tile[aria-pressed=true] small{color:#5b3c0a}.tile i svg{width:28px;height:28px}
+.sn{font-size:150px!important;min-height:150px;color:var(--gold)}.sn.pop{animation:pop .4s}
+.scmp .li{padding:9px 0;align-items:flex-start}.scmp small{margin-top:3px}.scmp em{font-style:normal;font-weight:800}.scmp .rk{font-size:13px;display:inline-block;min-width:0;height:auto;padding:1px 7px;border-radius:8px;line-height:1.3}
